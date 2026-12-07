@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Algebra.Polynomial.Coeff
 
 @[expose] public section
 
@@ -34,7 +35,6 @@ Alongside the main theorem `oeis_a399986`, we establish:
 -/
 
 namespace OeisA399986
-
 open Filter Finset Filter
 
 section
