@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA399986.inv3_fiber_minimum_and_semilattice",
+    "OeisA399986.marked_occurrence_bijection_and_support",
+    "OeisA399986.oeis_a399986",
+    "OeisA399986.a399986_bivariate_recurrence",
+    "OeisA399986.length2_mesh_wilf_classification",
+    "OeisA399986.higher_k_inversion_threshold_dichotomy",
+    "OeisA399986.a399986_asymptotic_expansion"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

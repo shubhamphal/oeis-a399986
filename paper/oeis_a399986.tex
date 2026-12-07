@@ -1,0 +1,760 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\allowdisplaybreaks
+
+\title[Distinct 3-Inversion Sets and Mesh Patterns of Length Two]{Distinct 3-Inversion Sets in Symmetric Groups\\and Mesh Patterns of Length Two}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05A05, 05A15; Secondary 05A16, 05A19, 20F55.}
+\keywords{3-inversion sets, higher Bruhat orders, mesh patterns, Wilf-equivalence, weak Bruhat order, asymptotic enumeration, OEIS A399986}
+
+\begin{document}
+
+\begin{abstract}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+For each permutation $w$ in the symmetric group $S_n$ on $\{0, 1, \dots, n-1\}$, the $3$-inversion set $\mathrm{Inv}_3(w)$ consists of all triples $(x, y, z)$ with $x < y < z$ whose positions in $w$ satisfy $w^{-1}(z) < w^{-1}(y) < w^{-1}(x)$. Let $a(n) = |\{\mathrm{Inv}_3(w) : w \in S_n\}|$ be the number of distinct $3$-inversion sets in $S_n$ (sequence A399986, introduced by Sara Billey and coinciding with the number of realizable single-step elements of the higher Bruhat order $B(n, 3)$). Resolving Problem (a) of Sara Billey, Herman Chau, and Kevin Liu, we prove that for every $n \ge 0$, the quantity $a(n)$ equals the number of permutations in $S_n$ avoiding either of the two length-$2$ mesh pattern classes Nr.~59 and Nr.~60 from the classification of \'Isak Hilmarsson, Ingibj\"org J\'onsd\'ottir, Steinunn Sigur{\dh}ard\'ottir, L\'{\i}na Vi{\dh}arsd\'ottir, and Henning Ulfarsson. Our proof establishes that every $3$-inversion fiber in $S_n$ is a meet-subsemilattice of the weak Bruhat order whose unique minimum is characterized by avoiding the complement-inverse dual $P_{60}^*$ of Nr.~60, and gives a self-contained iterated suffix value-order-reversal bijection preserving exact marked left-index occurrence sets between $P_{60}^*$ and the dual $P_{59}^*$ of Nr.~59 (recovering the equidistribution of Nr.~59 and Nr.~60 first proved by Xinyu Su, Sergey Kitaev, and Jiahao Zhang), together with the Fibonacci support count $F_{n+1}$ and the Catalan top-degree coefficient $C_m = \binom{2m}{m}/(m+1)$ of the occurrence polynomial $D_{2m}(q)$. We further derive an exact polynomial-time bivariate recurrence for the full occurrence-distribution polynomial $D_n(q)$ and for $a(n)$ (extending the known sequence beyond $a(12) = 291497964$), classify all $12$ patterns Wilf-equivalent to $a(n)$ among the $1024$ length-$2$ mesh patterns, prove a sharp threshold dichotomy at $k = 4$ showing that singleton $k$-inversion fibers can admit $2^{n-k}$ distinct weak-Bruhat minima for every $k \ge 4$ and $n \ge k + 1$, and establish the four-term harmonic and Poisson-exponential asymptotic expansion
+\[
+\frac{a(n)}{n!} = 1 - \frac{2 H_{n-1}}{n} + \frac{2 H_{n-1}^2}{n^2} + O\left(\frac{1}{n^2}\right) = \exp\left(-\frac{2 H_{n-1}}{n}\right) + O\left(\frac{1}{n^2}\right)
+\]
+with explicit uniform error bound $64/n^2$ for all $n \ge 2$ and exact Euler--Mascheroni scaling limits.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background and problem statement}
+
+For an integer $n \ge 0$, write $[n] = \{0, 1, \dots, n-1\}$ and let $S_n$ denote the symmetric group of bijections $w : [n] \to [n]$, written in one-line notation $w = (w(0), w(1), \dots, w(n-1))$. For $k \ge 1$, the \emph{$k$-inversion set} of $w \in S_n$ is the collection of $k$-element subsets of $[n]$, written as strictly increasing tuples $x_0 < x_1 < \dots < x_{k-1}$, that appear in completely reversed order in the one-line notation of $w$:
+
+\[
+\mathrm{Inv}_k(w) = \bigl\{(x_0, \dots, x_{k-1}) \in [n]^k : x_0 < \dots < x_{k-1} \text{ and } w^{-1}(x_{k-1}) < \dots < w^{-1}(x_0)\bigr\}.
+\]
+In particular, $\mathrm{Inv}_2(w)$ is the classical inversion set of $w$, which determines $w$ uniquely, and
+
+\[
+\mathrm{Inv}_3(w) = \bigl\{(x, y, z) \in [n]^3 : x < y < z \text{ and } w^{-1}(z) < w^{-1}(y) < w^{-1}(x)\bigr\}
+\]
+records the occurrences of the classical decreasing pattern $321$ by their value triples. Higher inversion sets arise naturally in the theory of higher Bruhat orders $B(n, k)$ introduced by Manin and Schechtman \cite{MS89} and developed combinatorially by Ziegler \cite{Zie93} and by Felsner and Weil \cite{FW00}: every permutation $w \in S_n$ induces a consistent (packet-convex) set $\mathrm{Inv}_k(w)$ of $k$-subsets of $[n]$, and the image of $\mathrm{Inv}_k : S_n \to 2^{\binom{[n]}{k}}$ consists precisely of the permutation-realizable elements in the single-step framework for higher Bruhat orders studied by Sara Billey, Herman Chau, and Kevin Liu \cite{BCL26}.
+
+Let
+
+\[
+T(n, k) = \bigl|\{\mathrm{Inv}_k(w) : w \in S_n\}\bigr| \qquad \text{and} \qquad a(n) = T(n, 3) = \bigl|\{\mathrm{Inv}_3(w) : w \in S_n\}\bigr|.
+\]
+Whereas $T(n, 2) = n!$ for all $n \ge 0$, two distinct permutations can share the same $3$-inversion set as soon as $n = 2$, where $\mathrm{Inv}_3(0, 1) = \mathrm{Inv}_3(1, 0) = \emptyset$. Sara Billey recorded the sequence $a(n)$ in the On-Line Encyclopedia of Integer Sequences as sequence A399986 (together with the full triangle $T(n, k)$ as sequence A399980), computing the initial values $a(0), a(1), \dots, a(12)$ equal to
+
+\[
+1,\ 1,\ 1,\ 2,\ 9,\ 52,\ 341,\ 2540,\ 21360,\ 200536,\ 2079837,\ 23618672,\ 291497964
+\]
+and leaving the enumeration, recurrence structure, and asymptotic behavior of $a(n)$ open \cite{Bil26}. In Section~5, Problem (a) of their paper on affine higher Bruhat orders, Sara Billey, Herman Chau, and Kevin Liu observed empirically that the initial values of $a(n)$ match the avoidance counts of two specific length-$2$ mesh pattern classes and asked whether $a(n)$ is governed by those mesh patterns for all $n$ \cite{BCL26}.
+
+Mesh patterns were introduced by Br\"and\'en and Claesson \cite{BC11} as a common generalization of classical, vincular, and bivincular permutation patterns. For an ordered pair $a < b$ in $[n]$ and an element $c \in [n] \setminus \{a, b\}$, define the box index
+
+\[
+\beta(a, b; c) = \begin{cases} 0, & \text{if } c < a, \\ 1, & \text{if } a < c < b, \\ 2, & \text{if } b < c. \end{cases}
+\]
+A length-$2$ mesh pattern is a pair $(\tau, R)$ with underlying pattern $\tau \in \{12, 21\}$ and shaded region $R \subseteq \{0, 1, 2\}^2$. An \emph{occurrence} of $(12, R)$ in $w \in S_n$ is a pair of positions $i < j$ with $w(i) < w(j)$ such that $(\beta(i, j; k), \beta(w(i), w(j); w(k))) \notin R$ for all $k \in [n] \setminus \{i, j\}$; an occurrence of $(21, R)$ is a pair $i < j$ with $w(j) < w(i)$ such that $(\beta(i, j; k), \beta(w(j), w(i); w(k))) \notin R$ for all $k \in [n] \setminus \{i, j\}$. Thus horizontal coordinates record relative position and vertical coordinates record relative value from bottom to top. We write $\mathrm{Av}_n(\tau, R)$ for the set of permutations in $S_n$ with no occurrence of $(\tau, R)$, and define the occurrence-distribution polynomial
+
+\[
+D_n^{(\tau, R)}(q) = \sum_{w \in S_n} q^{\mathrm{occ}_{(\tau, R)}(w)} \in \mathbb{N}[q],
+\]
+where $\mathrm{occ}_{(\tau, R)}(w)$ is the number of occurrences of $(\tau, R)$ in $w$, so that $|\mathrm{Av}_n(\tau, R)| = [q^0] D_n^{(\tau, R)}(q)$.
+
+\'Isak Hilmarsson, Ingibj\"org J\'onsd\'ottir, Steinunn Sigur{\dh}ard\'ottir, L\'{\i}na Vi{\dh}arsd\'ottir, and Henning Ulfarsson carried out a systematic Wilf-classification of all $2 \cdot 2^9 = 1024$ length-$2$ mesh patterns, organizing them into $65$ equivalence classes and determining explicit avoidance enumerations for most of them while leaving a small core of recalcitrant classes unenumerated \cite{HJSVU15}. Among those unenumerated classes are Appendix A, Nr.~59 and Nr.~60, represented respectively by the ascending mesh patterns $(12, R_{59})$ and $(12, R_{60})$ with five shaded boxes each:
+
+\[
+R_{59} = \{(0, 0), (0, 1), (1, 1), (1, 2), (2, 1)\}, \qquad R_{60} = \{(0, 0), (0, 1), (1, 1), (2, 1), (2, 2)\}.
+\]
+Subsequent work of Kitaev and Zhang \cite{KZ19} and of Han and Zeng \cite{HZ21} studied full occurrence equidistributions among length-$2$ mesh patterns, and Xinyu Su, Sergey Kitaev, and Jiahao Zhang recently proved bijectively (Theorem~6.1, Class~46, Table~2 and Table~6 row 46 of \cite{SKZ26}) that Nr.~59 and Nr.~60 are equidistributed over $S_n$ for every $n \ge 0$, combining them into a single length-$2$ equidistribution class. However, no avoidance formula, polynomial-time recurrence, generating function, or asymptotic expansion for $|\mathrm{Av}_n(12, R_{59})| = |\mathrm{Av}_n(12, R_{60})|$ was previously known, and no connection between Nr.~59 or Nr.~60 and $3$-inversion sets had been established.
+
+\subsection{Summary of main results}
+
+Passing from $(12, R_{60})$ and $(12, R_{59})$ to their inverse-complement duals $P_{60}^* = (21, R_{60}^*)$ and $P_{59}^* = (21, R_{59}^*)$ with
+
+\[
+R_{60}^* = \{(0, 2), (1, 0), (1, 1), (1, 2), (2, 0)\}, \qquad R_{59}^* = \{(0, 2), (1, 0), (1, 1), (1, 2), (2, 1)\}
+\]
+turns every pattern occurrence into an adjacent descent $w(i) > w(i+1)$, because all three cells $(1, 0), (1, 1), (1, 2)$ of the middle vertical strip are shaded. Accordingly, for $w \in S_n$, the occurrence set of $P_{60}^*$ is identified with the left-index set
+
+\[
+\mathrm{Occ}_{60}^*(w) = \bigl\{i \in [n-1] : w(i) > w(i+1),\ \forall k < i,\, w(k) < w(i),\ \text{and } \forall k > i+1,\, w(i+1) < w(k)\bigr\}
+\]
+of adjacent descents from a left-to-right maximum $w(i)$ to a right-to-left minimum $w(i+1)$, while the occurrence set of $P_{59}^*$ is identified with
+
+\[
+\mathrm{Occ}_{59}^*(w) = \bigl\{i \in [n-1] : w(i) > w(i+1),\ \forall k < i,\, w(k) < w(i),\ \forall k > i+1,\, w(k) \notin (w(i+1), w(i))\bigr\}
+\]
+of adjacent descents whose left entry $w(i)$ is a left-to-right maximum and whose value interval $(w(i+1), w(i))$ appears entirely to the left of $i$.
+
+Our first theorem establishes the algebraic and order-theoretic structure of every $3$-inversion fiber in $S_n$ under the right weak Bruhat order (ordered by inclusion of $2$-inversion sets $\mathrm{Inv}_2(u) \subseteq \mathrm{Inv}_2(w)$). Write $u \to_3 v$ if there is an index $i \in \mathrm{Occ}_{60}^*(u)$ such that $v = u \circ s_i$ is obtained from $u$ by swapping positions $i$ and $i + 1$.
+
+\begin{theorem}[Weak-Bruhat fiber minima and meet-semilattice structure]\label{theorem:1-1}
+For every $n \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Local swap criterion.) For every $w \in S_n$ and every adjacent descent $w(i) > w(i+1)$ with $i \in [n-1]$, one has $\mathrm{Inv}_3(w \circ s_i) = \mathrm{Inv}_3(w)$ if and only if $i \in \mathrm{Occ}_{60}^*(w)$.
+\item (Global weak-Bruhat dominance and directed reduction.) If $u, w \in S_n$ satisfy $\mathrm{Occ}_{60}^*(u) = \emptyset$ and $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, then $\mathrm{Inv}_2(u) \subseteq \mathrm{Inv}_2(w)$ and $w \to_3^* u$ via a finite sequence of elementary reductions.
+\item (Canonical representative.) Every $w \in S_n$ admits a unique $u \in S_n$ with $\mathrm{Occ}_{60}^*(u) = \emptyset$ and $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$.
+\item (Rewrite connectivity.) Two permutations $u, v \in S_n$ satisfy $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(v)$ if and only if they lie in the same equivalence class generated by $\to_3$.
+\item (Meet-semilattice property.) Every fiber $\{w \in S_n : \mathrm{Inv}_3(w) = I\}$ is closed under pairwise greatest lower bounds in the right weak Bruhat order: if $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(v)$, there exists a unique $m \in S_n$ such that $\mathrm{Inv}_3(m) = \mathrm{Inv}_3(u)$, $\mathrm{Inv}_2(m) \subseteq \mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$, and $\mathrm{Inv}_2(z) \subseteq \mathrm{Inv}_2(m)$ for every $z \in S_n$ with $\mathrm{Inv}_2(z) \subseteq \mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$; moreover, every fiber is order-convex in the right weak Bruhat order, whereas for every $n \ge 3$ the empty fiber $\{w \in S_n : \mathrm{Inv}_3(w) = \emptyset\}$ is not closed under pairwise least upper bounds.
+\end{enumerate}
+\end{theorem}
+
+Our second theorem gives a self-contained marked-occurrence bijection connecting $P_{60}^*$ and $P_{59}^*$, recovering the equidistribution theorem of Xinyu Su, Sergey Kitaev, and Jiahao Zhang \cite{SKZ26} with exact preservation of the left-index occurrence set on every permutation, and determines the exact support and extremal degree structure of the common occurrence polynomial. Here $F_0 = 0, F_1 = 1, F_{n+2} = F_n + F_{n+1}$ denote the Fibonacci numbers and $C_m = \binom{2m}{m}/(m+1)$ the Catalan numbers.
+
+\begin{theorem}[Marked-occurrence bijection, Fibonacci support, and Catalan top degree]\label{theorem:1-2}
+For every $n \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item There exists an explicit bijection $\Psi_n : S_n \to S_n$ such that for every $w \in S_n$, one has $\mathrm{Occ}_{59}^*(\Psi_n(w)) = \mathrm{Occ}_{60}^*(w)$ and $\Psi_n(w)$ has the exact same set of left-to-right maximum positions as $w$ (for every $k \in [n]$, $\Psi_n(w)(j) < \Psi_n(w)(k)$ for all $j < k$ if and only if $w(j) < w(k)$ for all $j < k$).
+\item The occurrence-distribution polynomials coincide: $D_n^{(12, R_{59})}(q) = D_n^{(12, R_{60})}(q)$ for all $n \ge 0$; denote their common value by $D_n(q)$.
+\item For every $n \ge 1$, the families of realizable left-index occurrence sets have Fibonacci cardinality:
+\[
+\bigl|\{\mathrm{Occ}_{60}^*(w) : w \in S_n\}\bigr| = \bigl|\{\mathrm{Occ}_{59}^*(w) : w \in S_n\}\bigr| = F_{n+1}.
+\]
+\item For all $n, k \ge 0$ with $k > \lfloor n/2 \rfloor$, one has $[q^k] D_n(q) = 0$.
+\item For every $m \ge 0$, the leading coefficient of $D_{2m}(q)$ is the $m$-th Catalan number: $[q^m] D_{2m}(q) = C_m$.
+\end{enumerate}
+\end{theorem}
+
+Combining the canonical-representative bijection of Theorem~1.1(3), inverse-complement duality, and Theorem~1.2(2) immediately resolves sequence A399986 \cite{Bil26} and Problem (a) of Sara Billey, Herman Chau, and Kevin Liu \cite{BCL26}.
+
+\begin{theorem}[Mesh-pattern characterization of distinct $3$-inversion sets]\label{theorem:1-3}
+For every integer $n \ge 0$,
+\[
+a(n) = \bigl|\mathrm{Av}_n(12, R_{59})\bigr| = \bigl|\mathrm{Av}_n(12, R_{60})\bigr|.
+\]
+\end{theorem}
+
+Our fourth theorem resolves the enumeration problem for $a(n)$ and $D_n(q)$ left open in \cite{Bil26,BCL26,HJSVU15,SKZ26} by establishing a closed bivariate recurrence of polynomial complexity. Define polynomials $D_{m, s}(q) \in \mathbb{N}[q]$ for integers $m, s \ge 0$ by the boundary conditions $D_{0, s}(q) = 1$ for all $s \ge 0$ and $D_{m+1, 0}(q) = (m+1)!$ for all $m \ge 0$, and for all $m, s \ge 0$ by the recurrence
+
+\[
+\begin{aligned}
+D_{m+1, s+1}(q) &= D_{m, \min(s+1, m)}(q) + \sum_{j = s+1}^{m-1} \binom{m - s - 1}{m - j} (m - j)!\, D_{j, s+1}(q) \\
+&\quad + \sum_{j = 0}^{m-1} \sum_{t = 1}^{\min(s+1, j+1)} \binom{m - t}{m - 1 - j} (m - 1 - j)!\, (m - 1 - j + q)\, D_{j, t-1}(q).
+\end{aligned}
+\]
+Evaluating at $q = 0$ defines nonnegative integers $A(m, s) \in \mathbb{N}$ with $A(0, s) = 1$, $A(m+1, 0) = (m+1)!$, and
+
+\[
+\begin{aligned}
+A(m+1, s+1) &= A(m, \min(s+1, m)) + \sum_{j = s+1}^{m-1} \binom{m - s - 1}{m - j} (m - j)!\, A(j, s+1) \\
+&\quad + \sum_{j = 0}^{m-2} (m - 1 - j)(m - 1 - j)! \sum_{t = 1}^{\min(s+1, j+1)} \binom{m - t}{m - 1 - j} A(j, t-1),
+\end{aligned}
+\]
+where the $j = m - 1$ summand vanishes at $q = 0$ because $m - 1 - j = 0$.
+
+\begin{theorem}[Exact bivariate recurrence for $D_n(q)$ and $a(n)$]\label{theorem:1-4}
+For all $n, m, s \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $D_n^{(12, R_{59})}(q) = D_n^{(12, R_{60})}(q) = D_{n, n}(q)$.
+\item $[q^0] D_{m, s}(q) = A(m, s)$ and $a(n) = A(n, n)$.
+\item In particular, $a(0), \dots, a(12)$ match all thirteen terms of sequence A399986 and $a(13) = 3885288592$.
+\end{enumerate}
+\end{theorem}
+Since the inner sum over $t$ depends on $s$ only through its upper limit $\min(s+1, j+1)$, tabulating its running prefix sums evaluates the full table $\{A(m, s) : 0 \le s \le m \le N\}$ in $O(N^3)$ arithmetic operations (compared with $N!$ for direct enumeration of $S_N$). Table~1 lists $a(n)$ for $0 \le n \le 20$, and Table~2 displays $D_n(q)$ for $0 \le n \le 9$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values of $a(n)$ and avoidance densities $a(n)/n!$ for $0 \le n \le 20$ computed from Theorem~1.4. The values $a(0), \dots, a(13)$ are formally certified in Theorem~1.4(3); the terms $a(13), \dots, a(20)$ extend sequence A399986 beyond $a(12)$.}
+\label{tab:t1}
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}
+\toprule
+$n$ & $a(n) = A(n, n)$ & $a(n)/n!$ & $n$ & $a(n) = A(n, n)$ & $a(n)/n!$ \\
+\midrule
+$0$ & $1$ & $1.00000000$ & $11$ & $23618672$ & $0.59169753$ \\
+$1$ & $1$ & $1.00000000$ & $12$ & $291497964$ & $0.60855322$ \\
+$2$ & $1$ & $0.50000000$ & $13$ & $3885288592$ & $0.62394020$ \\
+$3$ & $2$ & $0.33333333$ & $14$ & $55623682261$ & $0.63804511$ \\
+$4$ & $9$ & $0.37500000$ & $15$ & $851327676800$ & $0.65102421$ \\
+$5$ & $52$ & $0.43333333$ & $16$ & $13872009139812$ & $0.66300953$ \\
+$6$ & $341$ & $0.47361111$ & $17$ & $239773648943296$ & $0.67411336$ \\
+$7$ & $2540$ & $0.50396825$ & $18$ & $4381988105875636$ & $0.68443179$ \\
+$8$ & $21360$ & $0.52976190$ & $19$ & $84427472115064832$ & $0.69404745$ \\
+$9$ & $200536$ & $0.55262346$ & $20$ & $1710407433002968574$ & $0.70303178$ \\
+$10$ & $2079837$ & $0.57314732$ &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Common occurrence-distribution polynomials $D_n(q) = D_{n, n}(q)$ of Nr.~59 and Nr.~60 for $0 \le n \le 9$, together with the Fibonacci count $F_{n+1}$ of realizable left-index occurrence sets. For even $n = 2m$, the leading coefficient $[q^m] D_{2m}(q)$ equals the Catalan number $C_m$ ($1, 1, 2, 5, 14$ for $m = 0, 1, 2, 3, 4$) by Theorem~1.2(5).}
+\label{tab:t2}
+\small
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+$n$ & Coefficients $([q^0] D_n, [q^1] D_n, \dots, [q^{\lfloor n/2 \rfloor}] D_n)$ & $D_n(1) = n!$ & $F_{n+1}$ \\
+\midrule
+$0$ & $(1)$ & $1$ & $1$ \\
+$1$ & $(1)$ & $1$ & $1$ \\
+$2$ & $(1, 1)$ & $2$ & $2$ \\
+$3$ & $(2, 4)$ & $6$ & $3$ \\
+$4$ & $(9, 13, 2)$ & $24$ & $5$ \\
+$5$ & $(52, 52, 16)$ & $120$ & $8$ \\
+$6$ & $(341, 279, 95, 5)$ & $720$ & $13$ \\
+$7$ & $(2540, 1848, 588, 64)$ & $5040$ & $21$ \\
+$8$ & $(21360, 14198, 4174, 574, 14)$ & $40320$ & $34$ \\
+$9$ & $(200536, 123248, 33912, 4928, 256)$ & $362880$ & $55$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our fifth theorem completes the length-$2$ mesh-pattern picture by proving without external computational certificates that across all $1024$ length-$2$ mesh patterns $(\tau, R)$, the dihedral orbit $\mathcal{C}_{59}$ of $(12, R_{59})$ (of size $8$) and the dihedral orbit $\mathcal{C}_{60}$ of $(12, R_{60})$ (of size $4$) are the \emph{only} $12$ patterns whose avoidance sequence equals $a(n)$, and that the three initial values $(|\mathrm{Av}_3|, |\mathrm{Av}_4|, |\mathrm{Av}_5|) = (2, 9, 52)$ already separate $\mathcal{C}_{59} \cup \mathcal{C}_{60}$ from all remaining $1012$ patterns.
+
+\begin{theorem}[Complete length-$2$ mesh-pattern Wilf classification]\label{theorem:1-5}
+Let $\mathcal{C}_{59}$ and $\mathcal{C}_{60}$ denote the $D_4$-symmetry orbits of $(12, R_{59})$ and $(12, R_{60})$ under reversal, complementation, and inversion (listed explicitly in Section~5). Then $|\mathcal{C}_{59}| = 8$, $|\mathcal{C}_{60}| = 4$, $\mathcal{C}_{59} \cap \mathcal{C}_{60} = \emptyset$, $|\mathcal{C}_{59} \cup \mathcal{C}_{60}| = 12$, and for every length-$2$ mesh pattern $(\tau, R) \in \{12, 21\} \times 2^{\{0, 1, 2\}^2}$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $|\mathrm{Av}_n(\tau, R)| = a(n)$ for every $n \ge 0$;
+\item $\bigl(|\mathrm{Av}_3(\tau, R)|, |\mathrm{Av}_4(\tau, R)|, |\mathrm{Av}_5(\tau, R)|\bigr) = (2, 9, 52)$;
+\item $(\tau, R) \in \mathcal{C}_{59} \cup \mathcal{C}_{60}$.
+\end{enumerate}
+\end{theorem}
+
+Our sixth theorem generalizes the local swap criterion to arbitrary $k$-inversion sets for all $k \ge 2$ and reveals a sharp structural phase transition between $k = 3$ and $k \ge 4$. For $w \in S_n$ and an index $a \in [n]$, let $P_w(a)$ be the maximum length of a strictly decreasing subsequence of $w$ lying strictly to the left of $a$ with all values strictly greater than $w(a)$, and for $b \in [n]$, let $S_w(b)$ be the maximum length of a strictly decreasing subsequence of $w$ lying strictly to the right of $b$ with all values strictly less than $w(b)$. Call $w \in S_n$ \emph{$k$-swap-irreducible} if no adjacent descent $w(i) > w(i+1)$ satisfies $\mathrm{Inv}_k(w \circ s_i) = \mathrm{Inv}_k(w)$.
+
+\begin{theorem}[Higher $k$-inversion threshold dichotomy]\label{theorem:1-6}
+The following statements hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (General adjacent swap criterion.) For every $k \ge 2$, every $n \ge 0$, every $w \in S_n$, and every adjacent descent $w(i) > w(i+1)$ with $i \in [n-1]$, one has $\mathrm{Inv}_k(w \circ s_i) = \mathrm{Inv}_k(w)$ if and only if $P_w(i) + S_w(i+1) + 3 \le k$.
+\item (Boundary values of $T(n, k)$.) One has $T(n, 1) = 1$ for all $n \ge 1$, $T(n, 2) = n!$ for all $n \ge 0$, $T(n, 3) = a(n)$ for all $n \ge 0$, and $T(n, n) = 2$ for all $n \ge 2$.
+\item (Uniqueness regime.) When $k = 2$, when $k = 3$, or when $2 \le k$ and $n \le k$, every $w \in S_n$ admits a unique $k$-swap-irreducible $u \in S_n$ with $\mathrm{Inv}_k(u) = \mathrm{Inv}_k(w)$.
+\item (Exponential multiplicity regime for $k \ge 4$.) For every $k \ge 4$ and every $n \ge k + 1$, there exist a singleton $k$-inversion set $I$ ($|I| = 1$) and a subset $\mathcal{A} \subseteq S_n$ of cardinality $|\mathcal{A}| = 2^{n-k}$ such that every $u \in \mathcal{A}$ is $k$-swap-irreducible with $\mathrm{Inv}_k(u) = I$ and is strictly minimal in the right weak Bruhat order on its fiber: if $v \in S_n$ satisfies $\mathrm{Inv}_k(v) = I$ and $\mathrm{Inv}_2(v) \subseteq \mathrm{Inv}_2(u)$, then $v = u$.
+\end{enumerate}
+\end{theorem}
+
+Our seventh and final theorem determines the asymptotic density $a(n)/n!$ of distinct $3$-inversion sets (and hence of Nr.~59- and Nr.~60-avoiding permutations) up to an explicit, order-optimal $O(1/n^2)$ remainder. Write $H_m = \sum_{j=1}^m 1/j$ for the $m$-th harmonic number (with $H_0 = 0$) and $\gamma = \lim_{m \to \infty} (H_m - \log m) = 0.5772156649\dots$ for the Euler--Mascheroni constant.
+
+\begin{theorem}[Four-term harmonic and Poisson-exponential asymptotic expansion]\label{theorem:1-7}
+For every integer $n \ge 2$,
+\[
+\left|\frac{a(n)}{n!} - \left(1 - \frac{2 H_{n-1}}{n} + \frac{2 H_{n-1}^2}{n^2}\right)\right| \le \frac{64}{n^2}
+\]
+and
+\[
+\left|\frac{a(n)}{n!} - \exp\left(-\frac{2 H_{n-1}}{n}\right)\right| \le \frac{64}{n^2}.
+\]
+Consequently, as $n \to \infty$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\displaystyle \lim_{n \to \infty} \frac{a(n)}{n!} = 1$;
+\item $\displaystyle \lim_{n \to \infty} \frac{n}{\log n}\left(1 - \frac{a(n)}{n!}\right) = 2$;
+\item $\displaystyle \lim_{n \to \infty} \left[n\left(1 - \frac{a(n)}{n!}\right) - 2 \log n\right] = 2\gamma$;
+\item $\displaystyle \lim_{n \to \infty} \left(\frac{n}{\log n}\right)^2 \left(\frac{a(n)}{n!} - 1 + \frac{2 H_{n-1}}{n}\right) = 2$;
+\item $\displaystyle \lim_{n \to \infty} \frac{n^2}{\log n} \left(\frac{a(n)}{n!} - 1 + \frac{2 H_{n-1}}{n} - \frac{2 (\log n)^2}{n^2}\right) = 4\gamma$.
+\end{enumerate}
+\end{theorem}
+
+Since $H_{n-1} = \log n + \gamma + O(1/n)$, Theorem~1.7 yields the explicit logarithmic expansion
+
+\[
+\frac{a(n)}{n!} = 1 - \frac{2 \log n}{n} - \frac{2\gamma}{n} + \frac{2 (\log n)^2}{n^2} + \frac{4\gamma \log n}{n^2} + O\left(\frac{1}{n^2}\right),
+\]
+showing in particular that a uniformly random permutation in $S_n$ is uniquely recoverable from its $3$-inversion set with probability tending to $1$ (after an initial dip to $a(3)/3! = 1/3$), with failure probability $(2 \log n + 2\gamma)/n + O((\log n)^2/n^2)$ driven by the asymptotically Poisson($2 H_{n-1}/n$) count of $P_{60}^*$-occurrences near the two ends $i = 0$ and $i = n - 2$ of the permutation. Even the first-order convergence $a(n)/n! \to 1$ is masked in small data (Table~1 reaches only $0.6086$ at $n = 12$ and $0.7030$ at $n = 20$) because $(\log n)/n$ decays slowly; Table~3 confirms the rapid stabilization of the scaled $O(1/n^2)$ remainders.
+
+\begin{remark}[Open problems for $k \ge 4$]\label{remark:1-8}
+Theorem~1.6(4) shows that for every $k \ge 4$ the $k$-inversion fibers in $S_n$ no longer possess unique weak-Bruhat minima or closed meet-semilattice structure once $n \ge k + 1$ (for instance, direct enumeration gives $T(4, 4) = 2$, $T(5, 4) = 11$, and $T(6, 4) = 79$, whereas the counts of $4$-swap-irreducible permutations in $S_4, S_5, S_6$ are $2, 12, 90$, strictly exceeding $T(n, 4)$ from $n = 5$ onward). Determining an analogous canonical-representative description, polynomial-time recurrence, or asymptotic formula for $T(n, k)$ when $k \ge 4$ (sequence A399980), as well as resolving Problem (b) of Sara Billey, Herman Chau, and Kevin Liu \cite{BCL26} concerning single-step higher Bruhat orders for $k \ge 4$, remains open.
+\end{remark}
+
+\section{Weak-Bruhat Fiber Minima and Meet-Semilattice Structure}
+
+In this section we prove Theorem~1.1. For $w \in S_n$, recall that $\mathrm{Inv}_2(w) = \{(x, y) \in [n]^2 : x < y \text{ and } w^{-1}(y) < w^{-1}(x)\}$ and that right multiplication $w \mapsto w \circ s_i$ by the adjacent transposition $s_i = (i, i+1)$ for an adjacent descent $w(i) > w(i+1)$ deletes the single pair $(w(i+1), w(i))$ from $\mathrm{Inv}_2(w)$ while leaving every other ordered pair's relative position unchanged.
+
+\subsection{Local adjacent-swap characterization and global inversion separation}
+
+\begin{lemma}[Local swap criterion]\label{lemma:2-1}
+Let $w \in S_n$ and $i \in [n-1]$ with $w(i) > w(i+1)$, and put $x = w(i+1) < y = w(i)$ and $w' = w \circ s_i$. Then $\mathrm{Inv}_3(w') = \mathrm{Inv}_3(w)$ if and only if $i \in \mathrm{Occ}_{60}^*(w)$.
+\end{lemma}
+
+\begin{proof}
+Because $w'$ and $w$ swap only the adjacent positions $i$ and $i+1$, every value triple $(p, q, r)$ with $\{x, y\} \not\subseteq \{p, q, r\}$ keeps the exact same relative order of $(w^{-1}(p), w^{-1}(q), w^{-1}(r))$ in $w$ and $w'$. Moreover, $\mathrm{Inv}_3(w') \subseteq \mathrm{Inv}_3(w)$ always holds since $w'^{-1}(x) = i < i + 1 = w'^{-1}(y)$ prevents any triple containing both $x$ and $y$ from appearing in strictly decreasing order in $w'$. Thus $\mathrm{Inv}_3(w') = \mathrm{Inv}_3(w)$ if and only if no triple $(p, q, r) \in \mathrm{Inv}_3(w)$ contains both $x$ and $y$. There are three positions for the third value $z = w(k)$ ($k \notin \{i, i+1\}$):
+\begin{itemize}[leftmargin=2em]
+\item $z > y$: $(x, y, z) \in \mathrm{Inv}_3(w)$ if and only if $k < i$, which fails for all $k < i$ if and only if $w(k) < w(i)$ for all $k < i$;
+\item $x < z < y$: $(x, z, y) \in \mathrm{Inv}_3(w)$ if and only if $i < k < i + 1$, which is vacuously impossible since $i$ and $i + 1$ are adjacent;
+\item $z < x$: $(z, x, y) \in \mathrm{Inv}_3(w)$ if and only if $k > i + 1$, which fails for all $k > i + 1$ if and only if $w(i+1) < w(k)$ for all $k > i + 1$.
+\end{itemize}
+Combining these three equivalences yields $\mathrm{Inv}_3(w') = \mathrm{Inv}_3(w) \iff i \in \mathrm{Occ}_{60}^*(w)$.
+
+\end{proof}
+
+The heart of Theorem~1.1 is the global converse: a permutation $u$ avoiding $P_{60}^*$ has minimal $2$-inversion set in its entire $3$-inversion fiber, and any strict excess $\mathrm{Inv}_2(w) \setminus \mathrm{Inv}_2(u)$ always avoids trapping $u$ by forcing an occurrence of $P_{60}^*$ inside $w$ itself.
+
+\begin{lemma}[Global weak-Bruhat dominance]\label{lemma:2-2}
+Let $u, w \in S_n$ satisfy $\mathrm{Occ}_{60}^*(u) = \emptyset$ and $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$. Then $\mathrm{Inv}_2(u) \subseteq \mathrm{Inv}_2(w)$.
+\end{lemma}
+
+\begin{proof}
+Let $(x, y) \in \mathrm{Inv}_2(u)$, so $x < y$ and $p = u^{-1}(y) < u^{-1}(x) = q$; we prove $w^{-1}(y) < w^{-1}(x)$. If there exists $k < p$ with $u(k) > y$, then $(x, y, u(k)) \in \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, giving $w^{-1}(y) < w^{-1}(x)$. If there exists $k > q$ with $u(k) < x$, then $(u(k), x, y) \in \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, giving $w^{-1}(y) < w^{-1}(x)$. If there exists $r$ with $p < r < q$ and $x < u(r) < y$, then $(x, u(r), y) \in \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, giving $w^{-1}(y) < w^{-1}(u(r)) < w^{-1}(x)$.
+Assume that none of these three triples exists. Then every $r \in [p, q]$ satisfies either $u(r) \ge y$ or $u(r) \le x$. Since $u(p) = y$ satisfies $u(r) \ge y$ and $u(q) = x$ does not, discrete continuity along $[p, q]$ yields an adjacent pair $(a, b)$ with $b = a + 1$, $p \le a < b \le q$, $u(a) \ge y$, and $u(b) \le x$. In particular $u(b) < u(a)$, and because $a \notin \mathrm{Occ}_{60}^*(u)$, either some $k < a$ satisfies $u(k) > u(a)$ or some $k > b$ satisfies $u(k) < u(b)$:
+
+\begin{itemize}[leftmargin=2em]
+\item Suppose $k < a$ and $u(k) > u(a) \ge y$. Absence of the first witness and $u(p) = y < u(k)$ force $p < k < a < q$, and injectivity of $u$ gives $x < y < u(a) < u(k)$. Hence $(x, u(a), u(k)) \in \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, yielding $w^{-1}(u(k)) < w^{-1}(u(a)) < w^{-1}(x)$. On the other hand, $(y, u(a), u(k)) \notin \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$ because $u^{-1}(y) = p < a = u^{-1}(u(a))$; since $w^{-1}(u(k)) < w^{-1}(u(a))$ already holds, this forces $w^{-1}(y) < w^{-1}(u(a))$, and transitivity gives $w^{-1}(y) < w^{-1}(x)$.
+\item Dually, suppose $k > b$ and $u(k) < u(b) \le x$. Absence of the second witness and $u(q) = x > u(k)$ force $p < b < k < q$ and $u(k) < u(b) < x < y$. Hence $(u(k), u(b), y) \in \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, giving $w^{-1}(y) < w^{-1}(u(b)) < w^{-1}(u(k))$, while $(u(k), u(b), x) \notin \mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$ (since $b < q$) combined with $w^{-1}(u(b)) < w^{-1}(u(k))$ forces $w^{-1}(u(b)) < w^{-1}(x)$, whence $w^{-1}(y) < w^{-1}(x)$.
+\end{itemize}
+In every case $(x, y) \in \mathrm{Inv}_2(w)$.
+
+\end{proof}
+
+\subsection{Termination, diamond confluence, and weak-Bruhat meets}
+
+\begin{proof}[Proof of Theorem~1.1]
+Part (1) is Lemma~2.1. For part (3), starting from any $w \in S_n$, each step $w \to_3 w \circ s_i$ preserves $\mathrm{Inv}_3$ by Lemma~2.1 and decreases $|\mathrm{Inv}_2(w)|$ by $1$; hence after at most $\binom{n}{2}$ steps we reach some $u \in S_n$ with $\mathrm{Occ}_{60}^*(u) = \emptyset$ and $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$. If $u'$ also satisfies $\mathrm{Occ}_{60}^*(u') = \emptyset$ and $\mathrm{Inv}_3(u') = \mathrm{Inv}_3(w)$, then Lemma~2.2 yields $\mathrm{Inv}_2(u) = \mathrm{Inv}_2(u')$, whence $u = u'$ because a permutation is uniquely determined by its $2$-inversion set.
+For part (2), if $\mathrm{Occ}_{60}^*(u) = \emptyset$ and $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(w)$, Lemma~2.2 gives $\mathrm{Inv}_2(u) \subseteq \mathrm{Inv}_2(w)$, and reducing $w \to_3^* u'$ to a $\to_3$-normal form $u'$ preserves $\mathrm{Inv}_3$ and therefore terminates at $u' = u$ by uniqueness in part (3). Part (4) follows immediately: if $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(v)$ with common normal form $u_0$, then $u \to_3^* u_0$ and $v \to_3^* u_0$, while conversely every $\to_3$-step preserves $\mathrm{Inv}_3$.
+
+For part (5), recall that a set $S \subseteq \{(x, y) \in [n]^2 : x < y\}$ equals $\mathrm{Inv}_2(m)$ for a (necessarily unique) permutation $m \in S_n$ if and only if $S$ is \emph{biclosed}, meaning both transitively closed ($(x, y), (y, z) \in S \implies (x, z) \in S$ for $x < y < z$) and cotransitively closed ($(x, z) \in S \implies (x, y) \in S \text{ or } (y, z) \in S$ for $x < y < z$). For arbitrary $u, v \in S_n$, the intersection $\mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$ is already transitively closed, and its unique maximal biclosed subset (obtained by iteratively removing cotransitivity violations, or equivalently taking the transitive closure of the complement) realizes the right weak-Bruhat meet $m = u \wedge v \in S_n$, satisfying $\mathrm{Inv}_2(m) \subseteq \mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$ and $\mathrm{Inv}_2(z) \subseteq \mathrm{Inv}_2(m)$ for every $z \in S_n$ with $\mathrm{Inv}_2(z) \subseteq \mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$. Now suppose $\mathrm{Inv}_3(u) = \mathrm{Inv}_3(v) = I$, and let $u_0$ be the unique minimum of the fiber $I$ from part (3). By part (2), $\mathrm{Inv}_2(u_0) \subseteq \mathrm{Inv}_2(u) \cap \mathrm{Inv}_2(v)$, so the universal property of $m$ gives $\mathrm{Inv}_2(u_0) \subseteq \mathrm{Inv}_2(m) \subseteq \mathrm{Inv}_2(u)$. Because a triple $x < y < z$ belongs to $\mathrm{Inv}_3(w)$ if and only if $(x, y), (y, z), (x, z) \in \mathrm{Inv}_2(w)$, the map $\mathrm{Inv}_3$ is monotone with respect to inclusion of $2$-inversion sets; therefore
+
+\[
+I = \mathrm{Inv}_3(u_0) \subseteq \mathrm{Inv}_3(m) \subseteq \mathrm{Inv}_3(u) = I,
+\]
+forcing $\mathrm{Inv}_3(m) = I$. Uniqueness of $m$ follows from antisymmetry of inclusion and injectivity of $\mathrm{Inv}_2$.
+
+\end{proof}
+
+\section{Marked-Occurrence Bijection, Fibonacci Support, and Theorem 1.3}
+
+\subsection{Inverse-complement duality and the double suffix-reversal bijection}
+
+For an ascending mesh pattern $(12, R)$, applying inversion (transposing each box $(p, q) \mapsto (q, p)$) followed by complementation (replacing $w(k)$ with $n - 1 - w(k)$, which swaps $12$ with $21$ and flips vertical coordinates $q \mapsto 2 - q$) preserves the full occurrence-distribution polynomial: $D_n^{(12, R)}(q) = D_n^{(21, R^*)}(q)$ with $R^* = \{(q, 2 - p) : (p, q) \in R\}$. For $R_{60}$ and $R_{59}$, this produces $R_{60}^*$ and $R_{59}^*$ as in Section~1.2, and because $\{(1, 0), (1, 1), (1, 2)\} \subseteq R_{60}^* \cap R_{59}^*$, every occurrence $(i, j)$ has $j = i + 1$ and corresponds bijectively to its left index in $\mathrm{Occ}_{60}^*(w)$, respectively $\mathrm{Occ}_{59}^*(w)$. Consequently,
+
+\[
+D_n^{(12, R_{60})}(q) = \sum_{w \in S_n} q^{|\mathrm{Occ}_{60}^*(w)|}, \qquad D_n^{(12, R_{59})}(q) = \sum_{w \in S_n} q^{|\mathrm{Occ}_{59}^*(w)|}.
+\]
+To build a self-contained marked-index bijection $\Psi_n : S_n \to S_n$ sending $\mathrm{Occ}_{60}^*$ to $\mathrm{Occ}_{59}^*$ (giving an independent proof of the equidistribution of Nr.~59 and Nr.~60 first established by Xinyu Su, Sergey Kitaev, and Jiahao Zhang \cite{SKZ26}, strengthened by exact preservation of both the left-index occurrence set and the left-to-right maximum positions), we define for any finite subset $V \subseteq [n]$ the order-reversing involution $\alpha_V \in S_n$ that fixes $[n] \setminus V$ pointwise and sends the $t$-th smallest element of $V$ to the $t$-th largest element of $V$. For integers $i, M \ge 0$ and $w \in S_n$, define the suffix value set
+
+\[
+V_{i, M}(w) = \bigl\{w(k) : k > i \text{ and } w(k) < M\bigr\}
+\]
+and the local suffix-reversal operator $\rho_{i, M}(w) \in S_n$ by
+
+\[
+\rho_{i, M}(w)(k) = \begin{cases} \alpha_{V_{i, M}(w)}(w(k)), & \text{if } k > i \text{ and } w(k) < M, \\ w(k), & \text{otherwise.} \end{cases}
+\]
+Because $\rho_{i, M}(w)$ fixes all entries at positions $k \le i$, fixes all entries with value $\ge M$, and preserves $V_{i, M}(w)$ as a set, $\rho_{i, M}$ is an involution on $S_n$ that also preserves the full image $\{w(k) : k > j\}$ for every $j \le i$.
+
+For $i \in [n]$ and $w \in S_n$, define the strict prefix bound
+
+\[
+B_i(w) = \max\bigl(\{0\} \cup \{w(k) + 1 : k < i\}\bigr),
+\]
+so that $w(i)$ is a left-to-right maximum of $w$ if and only if $w(i) \ge B_i(w)$. Define the elementary double-reversal step $\psi_i : S_n \to S_n$ by
+
+\[
+\psi_i(w) = \begin{cases} \rho_{i, w(i)}\bigl(\rho_{i, B_i(w)}(w)\bigr), & \text{if } w(i) \ge B_i(w), \\ w, & \text{otherwise.} \end{cases}
+\]
+Since $\rho_{i, M}$ fixes every entry at positions $\le i$, both $B_i$ and $w(i)$ are invariant under $\rho_{i, B_i(w)}$ and $\rho_{i, w(i)}$, so $\psi_i$ is a bijection on $S_n$ with explicit inverse $\psi_i^{-1}(w) = \rho_{i, B_i(w)}(\rho_{i, w(i)}(w))$ when $w(i) \ge B_i(w)$ and $\psi_i^{-1}(w) = w$ otherwise. Finally, define the left-to-right sweep prefixes $\Psi_{n, 0} = \mathrm{id}_{S_n}$ and $\Psi_{n, m+1} = \psi_m \circ \Psi_{n, m}$ for $0 \le m < n$, and set $\Psi_n = \Psi_{n, n} = \psi_{n-1} \circ \dots \circ \psi_1 \circ \psi_0$.
+
+\begin{lemma}[Hybrid sweep invariant]\label{lemma:3-1}
+For every $0 \le m \le n$ and every $w \in S_n$, setting $u = \Psi_{n, m}(w)$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $i < m$, one has $i \in \mathrm{Occ}_{59}^*(u) \iff i \in \mathrm{Occ}_{60}^*(w)$.
+\item For every $k \in [n]$, position $k$ is a left-to-right maximum of $u$ if and only if it is a left-to-right maximum of $w$, and for $k \ge m$ one has $u(k) = w(k)$ whenever $w(k) \ge B_m(w)$.
+\item For every $k_1, k_2 \ge m$ with $w(k_1) < B_m(w)$ and $w(k_2) < B_m(w)$, the relative order of their values is strictly reversed: $u(k_1) < u(k_2) \iff w(k_2) < w(k_1)$ (while $u(k) < B_m(w) \iff w(k) < B_m(w)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The base case $m = 0$ is vacuous since $B_0(w) = 0$. For the inductive step $m \to m + 1$, let $u = \Psi_{n, m}(w)$ and $u' = \psi_m(u)$.
+\begin{itemize}[leftmargin=2em]
+\item If $u(m) < B_m(u)$, then $m$ is a left-to-right maximum in neither $u$ nor $w$ (so $m \notin \mathrm{Occ}_{59}^*(u)$ and $m \notin \mathrm{Occ}_{60}^*(w)$), $B_{m+1}(w) = B_m(w)$, and $u' = u$, preserving (1)--(3) immediately.
+\item Suppose $u(m) \ge B_m(u)$. By (2) and (3), $B_m(u) = B_m(w)$, $u(m) = w(m)$ is a left-to-right maximum of both $u$ and $w$, and $B_{m+1}(w) = w(m) + 1$. First apply $u_1 = \rho_{m, B_m(w)}(u)$: by (3), on positions $k > m$ carrying values $< B_m(w)$, the reversal $\rho_{m, B_m(w)}$ undoes the accumulated reversal and restores their \emph{original} relative order from $w$, while every position $k > m$ with value in $[B_m(w), w(m))$ retains its exact value $w(k)$ (and hence lies above every value $< B_m(w)$). Consequently, across \emph{all} positions $k > m$ with $w(k) < w(m)$, $u_1$ has the exact same relative value order as $w$. Next apply $u' = \rho_{m, w(m)}(u_1)$: this reverses the relative order of all positions $k > m$ with value $< w(m)$ (which equals $< B_{m+1}(w)$ since $w(m)$ sits at position $m$), directly establishing (3) at $m + 1$, while leaving all values $> w(m)$ fixed, establishing (2) at $m + 1$.
+\item At index $i = m$ (assuming $m + 1 < n$), $u'(m+1) < u'(m) = w(m)$ holds if and only if $w(m+1) < w(m)$. In that case, $w(m+1)$ is the unique \emph{minimum} of $\{w(k) : k > m,\, w(k) < w(m)\}$ (meaning $m \in \mathrm{Occ}_{60}^*(w)$) if and only if $u_1(m+1)$ is the unique minimum of $V_{m, w(m)}(u_1)$, if and only if $u'(m+1)$ is the unique \emph{maximum} of $V_{m, w(m)}(u')$ (meaning no $k > m + 1$ satisfies $u'(m+1) < u'(k) < w(m) = u'(m)$, i.e., $m \in \mathrm{Occ}_{59}^*(u')$).
+\item Finally, for every $i < m$, $\psi_m$ fixes all entries at positions $\le m$ and preserves the suffix value set $\{u(k) : k > i + 1\}$ (since $i + 1 \le m$, both $\rho_{m, B_m(w)}$ and $\rho_{m, w(m)}$ only permute entries among positions $> m$), so $\{u'(k) : k > i + 1\} \cap (u'(i+1), u'(i)) = \{u(k) : k > i + 1\} \cap (u(i+1), u(i))$ and therefore $i \in \mathrm{Occ}_{59}^*(u') \iff i \in \mathrm{Occ}_{59}^*(u) \iff i \in \mathrm{Occ}_{60}^*(w)$.
+\end{itemize}
+\end{proof}
+
+Evaluating Lemma~3.1 at $m = n$ gives $\mathrm{Occ}_{59}^*(\Psi_n(w)) = \mathrm{Occ}_{60}^*(w)$ and identical left-to-right maximum positions for every $w \in S_n$. Summing $q^{|\mathrm{Occ}_{60}^*(w)|}$ over $w \in S_n$ gives $D_n^{(12, R_{59})}(q) = D_n^{(12, R_{60})}(q)$, proving Theorem~1.2(1)--(2).
+
+\subsection{Fibonacci support and Catalan top-degree coefficient}
+
+\begin{proof}[Proof of Theorem~1.2(3)--(5) and Theorem~1.3]
+Call a subset $S \subseteq [n-1]$ \emph{sparse} if $i \in S$ implies $i + 1 \notin S$. For any $w \in S_n$, the set $\mathrm{Occ}_{60}^*(w)$ is sparse: if $i \in \mathrm{Occ}_{60}^*(w)$, then $i + 2 < n$ implies $w(i+1) < w(i+2)$ by the right-to-left minimum condition, preventing $w(i+1) > w(i+2)$ and hence $i + 1 \notin \mathrm{Occ}_{60}^*(w)$. Conversely, given any sparse subset $S \subseteq [n-1]$, define $w_S \in S_n$ by taking the identity permutation $(0, 1, \dots, n-1)$ and applying the pairwise-commuting adjacent transpositions $s_i$ for all $i \in S$:
+\[
+w_S(k) = \begin{cases} k + 1, & \text{if } k \in S, \\ k - 1, & \text{if } k - 1 \in S, \\ k, & \text{otherwise.} \end{cases}
+\]
+Sparsity ensures $w_S \in S_n$ and $\mathrm{Occ}_{60}^*(w_S) = S$. Since sparse subsets of $[n-1]$ have cardinality $F_{n+1}$ (satisfying $g(0) = g(1) = 1$ and $g(n+2) = g(n) + g(n+1)$ by conditioning on whether $n \in S$), we obtain $|\{\mathrm{Occ}_{60}^*(w) : w \in S_n\}| = F_{n+1}$, and the same holds for $\mathrm{Occ}_{59}^*$ by Theorem~1.2(1).
+
+Moreover, any sparse subset $S \subseteq [n-1]$ satisfies $|S| \le \lfloor n/2 \rfloor$ (mapping $i \in S$ to $\lfloor i/2 \rfloor \in [\lfloor n/2 \rfloor]$ is injective), so $|\mathrm{Occ}_{60}^*(w)| \le \lfloor n/2 \rfloor$ for all $w \in S_n$ and $[q^k] D_n(q) = 0$ whenever $k > \lfloor n/2 \rfloor$, giving part (4).
+
+For part (5), let $n = 2m$. The \emph{unique} sparse subset of $[2m-1]$ of size $m$ is the set of even indices $E_m = \{0, 2, 4, \dots, 2m - 2\}$. Hence $w \in S_{2m}$ satisfies $|\mathrm{Occ}_{60}^*(w)| = m$ if and only if $\mathrm{Occ}_{60}^*(w) = E_m$, which means:
+
+\begin{itemize}[leftmargin=2em]
+\item $w(2t) > w(2t + 1)$ for each $0 \le t < m$;
+\item $w(0) < w(2) < \dots < w(2m - 2)$ (every even entry is a strict left-to-right maximum);
+\item $w(1) < w(3) < \dots < w(2m - 1)$ (every odd entry is a strict right-to-left minimum).
+\end{itemize}
+These three conditions assert precisely that filling the $2 \times m$ array with top row $(w(1), w(3), \allowbreak \dots, \allowbreak w(2m-1))$ and bottom row $(w(0), w(2), \allowbreak \dots, \allowbreak w(2m-2))$ yields a standard Young tableau of shape $(m, m)$ on $[2m]$, since both rows are strictly increasing and every column obeys $w(2t+1) < w(2t)$. Recording a $+1$ step for each value placed in the top row (odd index) and a $-1$ step for each value placed in the bottom row (even index) sets up a bijection with Dyck paths of semilength $m$ (sequences of $m$ ones and $m$ zeros in which every prefix has at least as many ones as zeros), whose number is the Catalan number $C_m = \allowbreak \binom{2m}{m}/(m+1)$ via the classical reflection principle (Andr\'e's bijection on bad lattice paths). Therefore $[q^m] D_{2m}(q) = C_m$.
+
+Finally, by Theorem~1.1(3), $a(n) = |\{u \in S_n : \mathrm{Occ}_{60}^*(u) = \emptyset\}| = [q^0] D_n^{(12, R_{60})}(q) = |\mathrm{Av}_n(12, R_{60})|$, and by Theorem~1.2(2) this also equals $[q^0] D_n^{(12, R_{59})}(q) = |\mathrm{Av}_n(12, R_{59})|$, proving Theorem~1.3.
+
+\end{proof}
+
+\section{Exact Polynomial-Time Bivariate Recurrence}
+
+We now prove Theorem~1.4. The key structural observation is how $\mathrm{Occ}_{60}^*(w)$ transforms when we remove the global maximum value $m$ from a permutation $w \in S_{m+1}$. Let $j = w^{-1}(m) \in [m + 1]$ be the unique position of $m$ in $w$. Since $m$ exceeds every other entry, no index $i > j$ can be a left-to-right maximum, so $\mathrm{Occ}_{60}^*(w) \subseteq [j + 1]$. Furthermore, for an index $i < j$, $w(i)$ is a left-to-right maximum of $w$ if and only if it is a left-to-right maximum of the prefix $(w(0), \dots, w(j-1))$, while $w(i+1)$ is a right-to-left minimum of $w$ if and only if it is a right-to-left minimum of $(w(0), \dots, w(j-1))$ \emph{and} is strictly smaller than the minimum value $\mu = \min\{w(k) : j < k \le m\}$ of the suffix after $j$ (with $\mu = +\infty$ if $j = m$).
+
+This motivates the truncated occurrence set: for $m, s \ge 0$ and $u \in S_m$, define
+
+\[
+\mathrm{Occ}_{60, s}^*(u) = \bigl\{i \in \mathrm{Occ}_{60}^*(u) : u(i+1) < s\bigr\}, \qquad \widetilde{D}_{m, s}(q) = \sum_{u \in S_m} q^{|\mathrm{Occ}_{60, s}^*(u)|}.
+\]
+Clearly $\mathrm{Occ}_{60, m}^*(u) = \mathrm{Occ}_{60}^*(u)$ (so $\widetilde{D}_{n, n}(q) = D_n(q)$), $\mathrm{Occ}_{60, s}^*(u) = \mathrm{Occ}_{60, \min(s, m)}^*(u)$ for all $s \ge 0$, $\widetilde{D}_{0, s}(q) = 1$, and $\widetilde{D}_{m+1, 0}(q) = (m+1)!$ since $\mathrm{Occ}_{60, 0}^*(u) = \emptyset$.
+
+\begin{proof}[Proof of Theorem~1.4]
+Fix $m, s \ge 0$ and partition $S_{m+1}$ into three disjoint regimes according to $j = w^{-1}(m)$ and the suffix minimum $\mu = \min_{k > j} w(k)$ relative to the threshold $s + 1$:
+\emph{Case A ($j = m$).} Here $w(m) = m$ and the suffix is empty. Restricting $w$ to $[m]$ yields a bijection onto $S_m$ with $\mathrm{Occ}_{60, s+1}^*(w) = \mathrm{Occ}_{60, \min(s+1, m)}^*(w|_{[m]})$ (since $m - 1 \notin \mathrm{Occ}_{60}^*(w)$ because $w(m-1) < m = w(m)$). The contribution is $\widetilde{D}_{m, \min(s+1, m)}(q)$.
+
+\emph{Case B ($s + 1 \le j \le m - 1$ and $w(k) \ge s + 1$ for all $k > j$).} Here the nonempty suffix $(w(j+1), \dots, w(m))$ consists of $m - j$ distinct elements chosen from $\{s + 1, s + 2, \dots, m - 1\}$ (a set of size $m - s - 1$, which is $\ge m - j$ because $j \ge s + 1$) and arranged in any of $(m - j)!$ orders, giving $\binom{m - s - 1}{m - j}(m - j)!$ choices. For each choice, let $u \in S_j$ be the standardization (order-isomorphic flattening to $[j]$) of the prefix $(w(0), \dots, w(j-1))$. Because every removed value lies in $\{s + 1, \dots, m\}$, the standardization fixes every value $< s + 1$ pointwise and sends every value $\ge s + 1$ to a value $\ge s + 1$. Moreover, $j \notin \mathrm{Occ}_{60, s+1}^*(w)$ because $w(j+1) \ge s + 1$, and every suffix entry exceeds $s$, so it automatically exceeds every prefix entry $< s + 1$. Thus $\mathrm{Occ}_{60, s+1}^*(w) = \mathrm{Occ}_{60, s+1}^*(u)$, and the contribution summed over $j \in \{s + 1, \dots, m - 1\}$ is
+
+\[
+\sum_{j = s+1}^{m-1} \binom{m - s - 1}{m - j} (m - j)!\, \widetilde{D}_{j, s+1}(q).
+\]
+\emph{Case C ($0 \le j \le m - 1$ and $\mu = \min_{k > j} w(k) \le s$).} Put $t = \mu + 1$, so $t \ge 1$ and $t \le s + 1$. Because the $m - j$ distinct suffix values all lie in $\{\mu, \mu + 1, \dots, m - 1\}$ (of size $m - \mu = m + 1 - t$), we also have $m - j \le m + 1 - t$, i.e., $t \le j + 1$; thus $1 \le t \le \min(s + 1, j + 1)$. To specify the suffix $(w(j+1), \dots, w(m))$ of length $m - j \ge 1$ with minimum $\mu = t - 1$:
+
+\begin{itemize}[leftmargin=2em]
+\item choose the remaining $m - 1 - j$ suffix values from $\{t, t + 1, \dots, m - 1\}$ (of size $m - t$) in $\binom{m - t}{m - 1 - j}$ ways;
+\item choose the position $p \in \{j + 1, \dots, m\}$ where $\mu = t - 1$ is placed (there are $m - j$ slots), and arrange the other $m - 1 - j$ values in the remaining slots in $(m - 1 - j)!$ ways;
+\item choose the standardized prefix $u \in S_j$.
+\end{itemize}
+Every value in $\{0, 1, \dots, t - 2\}$ lies in the prefix and is fixed pointwise by standardization, whereas every prefix value $\ge t - 1$ (being strictly greater than $\mu = t - 1$) maps to a standardized value $\ge t - 1$ and violates the right-to-left minimum condition against $\mu$ in $w$. Hence for $i < j$, $i \in \mathrm{Occ}_{60, s+1}^*(w)$ holds if and only if $i \in \mathrm{Occ}_{60, t-1}^*(u)$ (noting $t - 1 \le s < s + 1$). At index $i = j$, $w(j) = m$ is always a left-to-right maximum with $w(j) > w(j+1)$, and $j \in \mathrm{Occ}_{60, s+1}^*(w)$ holds if and only if $w(j+1)$ is the unique minimum $\mu = t - 1$ of the suffix (since $\mu < s + 1$), i.e., if and only if $p = j + 1$. Thus the single choice $p = j + 1$ contributes a factor of $q$, while the remaining $m - 1 - j$ choices $p \in \{j + 2, \dots, m\}$ contribute $1$ each, producing the combined polynomial factor $(m - 1 - j + q)$. Summing over $j$ and $t$ gives
+
+\[
+\sum_{j = 0}^{m-1} \sum_{t = 1}^{\min(s+1, j+1)} \binom{m - t}{m - 1 - j} (m - 1 - j)!\, (m - 1 - j + q)\, \widetilde{D}_{j, t-1}(q).
+\]
+By strong induction on $m$, $\widetilde{D}_{m, s}(q) = D_{m, s}(q)$ for all $m, s \ge 0$. In particular, $D_n(q) = \widetilde{D}_{n, n}(q) = D_{n, n}(q)$. Extracting $[q^0]$ is a ring homomorphism sending $q \mapsto 0$, which kills the $j = m - 1$ summand of Case C and gives $[q^0] D_{m, s}(q) = A(m, s)$ and $a(n) = [q^0] D_n(q) = A(n, n)$. Unrolling the finite triangular recurrence for $0 \le m \le 13$ (noting $A(m, m) = A(m, m - 1)$ for all $m \ge 2$ since the Case B sum is empty and $\min(m, j+1) = \min(m-1, j+1)$ for all $j \le m - 2$) certifies $a(0) = 1$, $a(1) = 1$, $a(2) = 1$, $a(3) = 2$, $a(4) = 9$, $a(5) = 52$, $a(6) = 341$, $a(7) = 2540$, $a(8) = 21360$, $a(9) = 200536$, $a(10) = 2079837$, $a(11) = 23618672$, $a(12) = 291497964$, and $a(13) = 3885288592$.
+
+\end{proof}
+
+\section{Complete Length-\texorpdfstring{$2$}{2} Mesh-Pattern Wilf Classification}
+
+We next prove Theorem~1.5. The dihedral group $D_4$ of symmetries of the square acts on length-$2$ mesh patterns $(\tau, R)$ via three involutions that preserve $|\mathrm{Av}_n(\tau, R)|$ for every $n \ge 0$:
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{reversal} $\mathrm{rev}(\tau, R) = (\bar{\tau}, \{(2 - p, q) : (p, q) \in R\})$, toggling $\tau$ between $12$ and $21$;
+\item \emph{complementation} $\mathrm{comp}(\tau, R) = (\bar{\tau}, \{(p, 2 - q) : (p, q) \in R\})$, whose composite with reversal is $180^\circ$ rotation $\mathrm{rot}_{180}(\tau, R) = (\tau, \{(2 - p, 2 - q) : (p, q) \in R\})$;
+\item \emph{inversion} $\mathrm{inv}(12, R) = (12, \{(q, p) : (p, q) \in R\})$ and $\mathrm{inv}(21, R) = (21, \{(2 - q, 2 - p) : (p, q) \in R\})$, reflecting across the diagonal (for $12$) or antidiagonal (for $21$).
+\end{itemize}
+The $D_4$-orbit $\mathcal{C}_{59}$ of $(12, R_{59})$ is free of size $8$:
+
+\begin{itemize}[leftmargin=2em]
+\item ascending ($12$): $\{(0,0),(0,1),(1,1),(1,2),(2,1)\}$, $\{(0,0),(1,0),(1,1),(1,2),(2,1)\}$,
+$\{(0,1),\allowbreak(1,0),\allowbreak(1,1),\allowbreak(1,2),\allowbreak(2,2)\}$, and $\{(0,1),(1,0),(1,1),(2,1),(2,2)\}$;
+\item descending ($21$): $\{(0,1),(0,2),(1,0),(1,1),(2,1)\}$, $\{(0,1),(1,0),(1,1),(1,2),(2,0)\}$,
+$\{(0,1),\allowbreak(1,1),\allowbreak(1,2),\allowbreak(2,0),\allowbreak(2,1)\}$, and $\{(0,2),(1,0),(1,1),(1,2),(2,1)\}$.
+\end{itemize}
+The $D_4$-orbit $\mathcal{C}_{60}$ of $(12, R_{60})$ has size $4$ (since $R_{60}$ is invariant under $\mathrm{rot}_{180}$):
+
+\begin{itemize}[leftmargin=2em]
+\item ascending ($12$): $\{(0,0),(0,1),(1,1),(2,1),(2,2)\}$, $\{(0,0),(1,0),(1,1),(1,2),(2,2)\}$;
+\item descending ($21$): $\{(0,1),(0,2),(1,1),(2,0),(2,1)\}$, $\{(0,2),(1,0),(1,1),(1,2),(2,0)\}$.
+\end{itemize}
+All $12$ patterns are pairwise distinct (every member of $\mathcal{C}_{60}$ omits either both $(1, 0), (1, 2)$ or both $(0, 1), (2, 1)$, whereas every member of $\mathcal{C}_{59}$ contains at least one cell from each pair), and Theorem~1.3 together with $D_4$-invariance implies $|\mathrm{Av}_n(\tau, R)| = a(n)$ for every $(\tau, R) \in \mathcal{C}_{59} \cup \mathcal{C}_{60}$ and every $n \ge 0$; by Theorem~1.4(3), this yields $(|\mathrm{Av}_3|, |\mathrm{Av}_4|, |\mathrm{Av}_5|) = (2, 9, 52)$.
+
+\begin{proof}[Proof of the converse in Theorem~1.5]
+Because reversal bijects $\{12\} \times 2^{\{0,1,2\}^2}$ onto $\{21\} \times 2^{\{0,1,2\}^2}$ while preserving avoidance counts and stabilizing both $\mathcal{C}_{59}$ and $\mathcal{C}_{60}$, it suffices to classify all $512$ descending patterns $(21, R)$ with $|\mathrm{Av}_3(21, R)| = 2$ and $|\mathrm{Av}_4(21, R)| = 9$.
+\emph{Step 1 (Exact $S_3$ polynomial filter).} Write $b_{p, q} = \mathbf{1}_{(p, q) \in R} \in \{0, 1\}$ for the nine box indicators. Evaluating avoidance directly on the six permutations of $S_3$ gives the exact closed identity
+
+\[
+\bigl|\mathrm{Av}_3(21, R)\bigr| = 1 + b_{0, 0} + b_{2, 2} + b_{0, 1} b_{1, 2} + b_{2, 1} b_{1, 0} + b_{2, 0} b_{0, 2} b_{1, 1}.
+\]
+Indeed, $(0, 1, 2)$ always avoids $(21, R)$; $(0, 2, 1)$ avoids if and only if $b_{0, 0} = 1$; $(1, 0, 2)$ avoids if and only if $b_{2, 2} = 1$; $(1, 2, 0)$ avoids if and only if both its descents $(0, 2)$ and $(1, 2)$ are shaded, i.e., $b_{1, 2} = b_{0, 1} = 1$; $(2, 0, 1)$ avoids if and only if $b_{1, 0} = b_{2, 1} = 1$; and $(2, 1, 0)$ avoids if and only if all three descents $(0, 1), (1, 2), (0, 2)$ are shaded, i.e., $b_{2, 0} = b_{0, 2} = b_{1, 1} = 1$. Therefore $|\mathrm{Av}_3(21, R)| = 2$ holds if and only if \emph{exactly one} of the five nonnegative integer summands $b_{0, 0}$, $b_{2, 2}$, $b_{0, 1} b_{1, 2}$, $b_{2, 1} b_{1, 0}$, and $b_{2, 0} b_{0, 2} b_{1, 1}$ equals $1$ and the remaining four vanish. Up to $\mathrm{rot}_{180}$ (which swaps $b_{0, 0} \leftrightarrow b_{2, 2}$ and $b_{0, 1} b_{1, 2} \leftrightarrow b_{2, 1} b_{1, 0}$ while fixing $b_{2, 0} b_{0, 2} b_{1, 1}$), this leaves just three canonical branches:
+
+\begin{itemize}[leftmargin=2em]
+\item Branch I: $b_{0, 0} = 1$, $b_{2, 2} = 0$, $b_{0, 1} b_{1, 2} = b_{2, 1} b_{1, 0} = b_{2, 0} b_{0, 2} b_{1, 1} = 0$;
+\item Branch II: $b_{0, 1} = b_{1, 2} = 1$, $b_{0, 0} = b_{2, 2} = 0$, $b_{2, 1} b_{1, 0} = b_{2, 0} b_{0, 2} b_{1, 1} = 0$;
+\item Branch III: $b_{2, 0} = b_{0, 2} = b_{1, 1} = 1$, $b_{0, 0} = b_{2, 2} = 0$, $b_{0, 1} b_{1, 2} = b_{2, 1} b_{1, 0} = 0$.
+\end{itemize}
+\emph{Step 2 (Monotone $S_4$ classification).} Since $|\mathrm{Av}_4(21, R)|$ is monotone nondecreasing in $R$, analyzing the free indicators on the $24$ permutations of $S_4$ in each of Branches I--III imposes $|\mathrm{Av}_4(21, R)| = 9$ and collapses all surviving descending patterns outside $\mathcal{C}_{59} \cup \mathcal{C}_{60}$ (up to $\mathrm{rot}_{180}$ and $\mathrm{inv}$) to exactly three five-cell representatives:
+
+\[
+\begin{aligned}
+R_A &= \{(0, 1), (0, 2), (1, 0), (1, 1), (2, 0)\}, \\
+R_B &= \{(0, 1), (0, 2), (1, 0), (1, 2), (2, 0)\}, \\
+R_C &= \{(0, 0), (0, 2), (1, 1), (1, 2), (2, 1)\}.
+\end{aligned}
+\]
+\emph{Step 3 (Exact separation at $n = 5$).} Each of $(21, R_A)$, $(21, R_B)$, and $(21, R_C)$ has $|\mathrm{Av}_5(21, R_X)| = 54 > 52 = a(5)$, accounting for all $10$ descending patterns outside $\mathcal{C}_{59} \cup \mathcal{C}_{60}$ that match $(|\mathrm{Av}_3|, |\mathrm{Av}_4|) = (2, 9)$ (specifically, the $2$-element $\langle \mathrm{rot}_{180}, \mathrm{inv}\rangle$-orbit of $R_A$, which is fixed by $\mathrm{inv}$, and the $4$-element $\langle \mathrm{rot}_{180}, \mathrm{inv}\rangle$-orbits of $R_B$ and $R_C$, alongside the $6$ descending masks of $\mathcal{C}_{59} \cup \mathcal{C}_{60}$, giving $16$ descending masks in total). In the formal proof, we construct a verified bijection between $S_n$ and the duplicate-free recursive list of length-$n$ permutations via order-preserving insertion, prove that a Boolean avoidance counter agrees with $|\mathrm{Av}_n(21, R)|$ for every $R \subseteq \{0, 1, 2\}^2$ and every $n \ge 0$, and verify by pure definitional reduction over all $2^9 = 512$ nine-bit descending masks that the exact subset satisfying $(|\mathrm{Av}_3|, |\mathrm{Av}_4|, |\mathrm{Av}_5|) = (2, 9, 52)$ consists of the $4$ descending elements of $\mathcal{C}_{59}$ and the $2$ descending elements of $\mathcal{C}_{60}$. Applying reversal yields the analogous characterization of the $4 + 2 = 6$ ascending elements, establishing the three-way equivalence over all $1024$ length-$2$ mesh patterns.
+
+\end{proof}
+
+\section{Higher \texorpdfstring{$k$}{k}-Inversion Sets and the \texorpdfstring{$k = 4$}{k = 4} Threshold Dichotomy}
+
+We now prove Theorem~1.6. Fix $k \ge 2$, $w \in S_n$, and an adjacent descent $w(i) > w(i+1)$, and put $x = w(i+1) < y = w(i)$ and $w' = w \circ s_i$.
+
+\begin{proof}[Proof of Theorem~1.6(1)--(3)]
+Exactly as in Lemma~2.1, swapping positions $i$ and $i + 1$ preserves the relative order of every $k$-tuple of values not containing both $x$ and $y$, and satisfies $\mathrm{Inv}_k(w') \subseteq \mathrm{Inv}_k(w)$. Thus $\mathrm{Inv}_k(w') = \mathrm{Inv}_k(w)$ fails if and only if there is a $k$-inversion $(z_0 < z_1 < \dots < z_{k-1}) \in \mathrm{Inv}_k(w)$ containing both $x$ and $y$. Because $i$ and $i + 1$ are adjacent, no entry $z_t$ with $x < z_t < y$ can lie between $i$ and $i + 1$, so $x = z_s$ and $y = z_{s+1}$ must be consecutive in the tuple, with $s$ values $z_0 < \dots < z_{s-1} < x$ appearing in strictly decreasing order strictly to the right of $i + 1$ (so $s \le S_w(i+1)$) and $r = k - 2 - s$ values $y < z_{s+2} < \dots < z_{k-1}$ appearing in strictly decreasing order strictly to the left of $i$ (so $r \le P_w(i)$). Conversely, whenever $P_w(i) + S_w(i+1) \ge k - 2$, choosing nonnegative integers $r \le P_w(i)$ and $s \le S_w(i+1)$ with $r + s = k - 2$ and concatenating a length-$r$ decreasing prefix above $y$, the pair $(y, x)$, and a length-$s$ decreasing suffix below $x$ produces an element of $\mathrm{Inv}_k(w) \setminus \mathrm{Inv}_k(w')$. Hence $\mathrm{Inv}_k(w') = \mathrm{Inv}_k(w)$ if and only if $P_w(i) + S_w(i+1) \le k - 3$, i.e., $P_w(i) + S_w(i+1) + 3 \le k$, proving part (1).
+For $k = 2$, $P_w(i) + S_w(i+1) + 3 \ge 3 > 2$ never holds, so every permutation is $2$-swap-irreducible and $\mathrm{Inv}_2$ is injective ($T(n, 2) = n!$). For $k = 3$, $P_w(i) + S_w(i+1) = 0$ holds if and only if $P_w(i) = 0$ (no $k' < i$ has $w(k') > w(i)$) and $S_w(i+1) = 0$ (no $k' > i + 1$ has $w(k') < w(i+1)$), recovering $i \in \mathrm{Occ}_{60}^*(w)$, $T(n, 3) = a(n)$, and the unique normal form of Theorem~1.1(3). For $k = 1$ and $n \ge 1$, $\mathrm{Inv}_1(w)$ is the set of all maps $[1] \to [n]$ independently of $w$, giving $T(n, 1) = 1$. For $n \ge 2$ and $k = n$, the only strictly increasing map $[n] \to [n]$ is the identity, so $\mathrm{Inv}_n(w)$ is either $\{{\mathrm{id}}\}$ (uniquely for the reversal permutation $w_{\mathrm{rev}}(t) = n - 1 - t$, which is $n$-swap-irreducible since every adjacent swap achieves $P + S = n - 2$) or $\emptyset$ (for all remaining $n! - 1$ permutations, among which the identity is the unique $n$-swap-irreducible element because any non-identity $u \neq w_{\mathrm{rev}}$ with $\mathrm{Inv}_n(u) = \emptyset$ has an adjacent descent, and no adjacent descent can have $P + S = n - 2$ without making $u = w_{\mathrm{rev}}$). Similarly, for $n < k$, $\mathrm{Inv}_k(w) = \emptyset$ for all $w \in S_n$ and the identity is the unique $k$-swap-irreducible permutation. This proves parts (2) and (3).
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.6(4)]
+Let $k \ge 4$ and $n \ge k + 1$, and put $d = n - k \ge 1$. Consider the single strictly increasing $k$-tuple
+\[
+f_* = (0,\ 1,\ d + 2,\ d + 3,\ \dots,\ n - 1) : [k] \to [n],
+\]
+consisting of the two smallest values $\{0, 1\}$ together with the $k - 2 \ge 2$ largest values $\{d + 2, \dots, n - 1\}$, and let $I = \{f_*\}$. The remaining $d$ intermediate values are $\{2, 3, \dots, d + 1\}$. For each subset $S \subseteq [d]$ with $|S| = s$, writing the elements of $S$ in increasing order as $p_0 < \dots < p_{s-1}$ and those of $[d] \setminus S$ in increasing order as $q_0 < \dots < q_{d-s-1}$, construct the block permutation $u_S \in S_n$ given in one-line notation by
+
+\[
+u_S = \bigl(p_0 + 2, \dots, p_{s-1} + 2,\ n - 1, n - 2, \dots, d + 2,\ 1,\ 0,\ q_0 + 2, \dots, q_{d-s-1} + 2\bigr).
+\]
+Distinct subsets $S \neq S'$ yield distinct permutations $u_S \neq u_{S'}$ (since $S = \{u_S(r) - 2 : r < s\}$ is uniquely recovered as the set of intermediate values preceding the core block), so $\mathcal{A} = \{u_S : S \subseteq [d]\}$ has cardinality $2^d = 2^{n-k}$.
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{($\mathrm{Inv}_k(u_S) = \{f_*\}$.)} The decreasing core $(n - 1, n - 2, \dots, d + 2, 1, 0)$ of length $k$ realizes $f_* \in \mathrm{Inv}_k(u_S)$. Conversely, let $g = (z_0 < \dots < z_{k-1}) \in \mathrm{Inv}_k(u_S)$ be any strictly decreasing subsequence of $u_S$ of length $k$. Both intermediate blocks $(p_0 + 2, \dots, p_{s-1} + 2)$ and $(q_0 + 2, \dots, q_{d-s-1} + 2)$ are \emph{strictly increasing}, so $g$ can select at most one element from the left block and at most one element from the right block. However, every element of the left block lies in $\{2, \dots, d + 1\}$, which is strictly \emph{less} than every entry of $(n - 1, \dots, d + 2)$ to its right; hence if $g$ picks an element from the left block, it must skip all $k - 2$ top entries $(n - 1, \dots, d + 2)$, leaving at most $1 + 2 = 3 < k$ entries (since $k \ge 4$ and no right-block entry is $< 1$). Dually, every element of the right block lies in $\{2, \dots, d + 1\}$, which is strictly \emph{greater} than both $1$ and $0$ to its left; hence if $g$ picks an element from the right block, it must skip both $1$ and $0$, leaving at most $(k - 2) + 1 = k - 1 < k$ entries (since a left-block entry cannot also precede a top entry, and even combining left and right blocks without the top gives length $\le 2 < k$). Thus $g$ uses neither intermediate block, so $g$ consists of the entire $k$-element core and $g = f_*$.
+\end{enumerate}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{(Weak-Bruhat minimality and $k$-swap-irreducibility.)} Let $v \in S_n$ satisfy $\mathrm{Inv}_k(v) = \{f_*\}$ and $\mathrm{Inv}_2(v) \subseteq \mathrm{Inv}_2(u_S)$. Every pair of distinct elements in $\{0, 1, d + 2, \dots, n - 1\}$ belongs to $\mathrm{Inv}_2(v)$ (because $f_* \in \mathrm{Inv}_k(v)$). For each $c \in S$, $(0, c + 2), (1, c + 2) \in \mathrm{Inv}_2(u_S)$ while $(c + 2, M) \notin \mathrm{Inv}_2(u_S)$ for every top element $M \in \{d + 2, \dots, n - 1\}$, so $(c + 2, M) \notin \mathrm{Inv}_2(v)$, meaning $v^{-1}(c + 2) < v^{-1}(M)$ for all $M \in \{d + 2, \dots, n - 1\}$. Since $v^{-1}(n - 1) < \dots < v^{-1}(d + 2) < v^{-1}(1) < v^{-1}(0)$, this forces $v^{-1}(c + 2) < v^{-1}(1) < v^{-1}(0)$ as well, so $(0, c + 2), (1, c + 2) \in \mathrm{Inv}_2(v)$. Dually, for each $c \in [d] \setminus S$, $(0, c + 2), (1, c + 2) \notin \mathrm{Inv}_2(u_S)$, hence $\notin \mathrm{Inv}_2(v)$, forcing $v^{-1}(1) < v^{-1}(0) < v^{-1}(c + 2)$ and hence $v^{-1}(M) < v^{-1}(c + 2)$ for all top elements $M$, so $(c + 2, M) \in \mathrm{Inv}_2(v)$. For any $c \in S$ and $c' \in [d] \setminus S$, $v^{-1}(c + 2) < v^{-1}(1) < v^{-1}(c' + 2)$, matching the relative order in $u_S$. Finally, any two elements of $S$ (and any two of $[d] \setminus S$) are uninverted in $u_S$ and hence in $v$. Thus $\mathrm{Inv}_2(v) = \mathrm{Inv}_2(u_S)$ and $v = u_S$. Notice how $k \ge 4$ is indispensable: we need both at least one top value $M$ (in fact $k - 2 \ge 2$ to isolate $f_*$) and $\{0, 1\}$ to pin every intermediate value on its side of the core; indeed, when $k = 3$, there is only one top value $n - 1$, and a single left-block element plus $(1, 0)$ already creates a new $3$-inversion $(0, 1, c + 2)$. Finally, strict weak-Bruhat minimality immediately implies $k$-swap-irreducibility because any preserving adjacent descent swap strictly shrinks $\mathrm{Inv}_2$.
+\end{enumerate}
+\end{proof}
+
+\section{Four-Term Asymptotic Expansion via Exact Inclusion-Exclusion}
+
+We now prove Theorem~1.7. Fix $n \ge 2$ and let $E_i = \{w \in S_n : i \in \mathrm{Occ}_{60}^*(w)\}$ for each $i \in [n - 1]$. By Theorem~1.1(3), $a(n) = |S_n \setminus \bigcup_{i=0}^{n-2} E_i|$. Set
+
+\[
+S_1 = \sum_{0 \le i < n-1} |E_i|, \qquad S_2 = \sum_{0 \le i < j < n-1} |E_i \cap E_j|, \qquad S_3 = \sum_{0 \le i < j < k < n-1} |E_i \cap E_j \cap E_k|.
+\]
+Pointwise for every integer $c \ge 0$, the alternating binomial inequalities $1 - c + \binom{c}{2} - \binom{c}{3} \le \mathbf{1}_{c = 0} \le 1 - c + \binom{c}{2}$ hold (verified directly for $c \in \{0, 1, 2\}$ and by writing $\binom{c}{2} - 1 = (c+1)(c-2)/2 \ge 0$ and $\binom{c}{3} - \binom{c}{2} + c - 1 = (c-1)(c-2)(c-3)/6 + (c - 2) \ge 0$ for $c \ge 3$). Summing over $w \in S_n$ with $c = |\mathrm{Occ}_{60}^*(w)|$ gives the two-sided Bonferroni sandwich
+
+\[
+1 - \frac{S_1}{n!} + \frac{S_2}{n!} - \frac{S_3}{n!} \le \frac{a(n)}{n!} \le 1 - \frac{S_1}{n!} + \frac{S_2}{n!}.
+\]
+Furthermore, $E_i \cap E_{i+1} = \emptyset$ by sparsity. Re-indexing each left index $i \in [n-1]$ by the prefix size $L = i + 1 \in \{1, \dots, n - 1\}$ and putting $R = n - L \in \{1, \dots, n - 1\}$, we evaluate $|E_{L-1}|$ and $|E_{L_1-1} \cap E_{L_2-1}|$ in exact closed form and bound $|E_{L_1-1} \cap E_{L_2-1} \cap E_{L_3-1}|$ sharply.
+
+\subsection{Exact first, second, and third occurrence moments}
+
+\begin{lemma}[Exact single-event cardinality]\label{lemma:7-1}
+For $1 \le L \le n - 1$ with $R = n - L$,
+\[
+\bigl|E_{L-1}\bigr| = \left(\binom{n}{L} - 1\right) (L - 1)!\, (R - 1)!, \qquad \frac{|E_{L-1}|}{n!} = \frac{1}{L R} - \frac{1}{L R \binom{n}{L}}.
+\]
+\end{lemma}
+
+\begin{proof}
+A permutation $w \in S_n$ belongs to $E_{L-1}$ if and only if its prefix value set $A = \{w(0), \dots, w(L-1)\} \in \binom{[n]}{L}$ is \emph{not} the initial segment $A_0 = \{0, 1, \dots, L - 1\}$ (equivalently, $\max A > \min([n] \setminus A)$), $w(L - 1) = \max A$, $w(L) = \min([n] \setminus A)$, the entries $(w(0), \dots, w(L-2))$ form an arbitrary permutation of $A \setminus \{\max A\}$ ($(L - 1)!$ choices), and $(w(L+1), \dots, w(n-1))$ form an arbitrary permutation of $([n] \setminus A) \setminus \{\min([n] \setminus A)\}$ ($(R - 1)!$ choices). Dividing by $n! = \binom{n}{L} L!\, R!$ gives the probability identity.
+\end{proof}
+
+Summing the main term over $1 \le L \le n - 1$ by partial fractions yields
+
+\[
+\sum_{L=1}^{n-1} \frac{1}{L (n - L)} = \frac{1}{n} \sum_{L=1}^{n-1} \left(\frac{1}{L} + \frac{1}{n - L}\right) = \frac{2 H_{n-1}}{n},
+\]
+while the defect sum $e_1(n) = \sum_{L=1}^{n-1} \frac{1}{L(n-L)\binom{n}{L}}$ equals $1/2 = 2/2^2$ at $n = 2$ and $1/3 = 3/3^2$ at $n = 3$, and for $n \ge 4$ separates into the two endpoints $L = 1$ and $L = n - 1$ (contributing $\frac{2}{n(n-1)}$ together) and the $n - 3$ interior indices $2 \le L \le n - 2$ (where $L(n-L) \ge 2(n-2)$ and $\binom{n}{L} \ge \binom{n}{2} = n(n-1)/2$, contributing $\frac{n-3}{n(n-1)(n-2)} < \frac{1}{n(n-1)}$), giving $e_1(n) < \frac{3}{n(n-1)} \le \frac{4}{n^2}$; hence for all $n \ge 2$,
+
+\[
+0 \le \frac{2 H_{n-1}}{n} - \frac{S_1}{n!} = e_1(n) \le \frac{4}{n^2}.
+\]
+\begin{lemma}[Exact pair-event cardinality]\label{lemma:7-2}
+For $1 \le L_1$ and $L_1 + 2 \le L_2 \le n - 1$, write $M = L_2 - L_1 \ge 2$ and $R_2 = n - L_2 \ge 1$. Then
+\[
+\bigl|E_{L_1-1} \cap E_{L_2-1}\bigr| = (L_1 - 1)!\, (M - 2)!\, (R_2 - 1)! \sum_{u = 1}^{L_1} \left[\binom{n - u}{R_2} \binom{n - u - R_2 - 1}{M - 2} - \binom{L_2 - u - 1}{M - 2}\right].
+\]
+\end{lemma}
+
+\begin{proof}
+Partition $E_{L_1-1} \cap E_{L_2-1}$ according to $u = w(L_1) + 1$. Because $w(L_1)$ is a right-to-left minimum of $w$, all $n - L_1$ entries $w(L_1), \dots, w(n-1)$ lie in $\{u - 1, \dots, n - 1\}$, forcing $1 \le u \le L_1$, and all $u - 1$ values $\{0, \dots, u - 2\}$ belong to the left block $A_1 = \{w(0), \dots, w(L_1-1)\}$. Among the remaining $n - u$ values $U = \{u, u + 1, \dots, n - 1\}$, the permutation decomposes into three sets: $A_1' = A_1 \setminus \{0, \dots, u - 2\}$ of size $L_1 - u + 1 \ge 1$, the middle residue $B' = \{w(L_1+1), \dots, w(L_2-1)\}$ of size $M - 1 \ge 1$, and the right block $C = \{w(L_2), \dots, w(n-1)\}$ of size $R_2 \ge 1$. Membership in $E_{L_1-1} \cap E_{L_2-1}$ holds if and only if:
+\begin{itemize}[leftmargin=2em]
+\item $w(L_1 - 1) = \max A_1'$ (which automatically exceeds $u - 1 = w(L_1)$ since $|A_1'| \ge 1$), and $w(L_2 - 1) = \max(A_1' \cup B')$ --- equivalently, $\max(A_1' \cup B') \in B'$;
+\item $w(L_2) = \min C$, and $\max(A_1' \cup B') > \min C$ --- equivalently, $C$ is \emph{not} the set of $R_2$ largest elements of $U$;
+\item the remaining internal entries of the three blocks are permuted arbitrarily in $(L_1 - 1)!\, (M - 2)!\, (R_2 - 1)!$ ways.
+\end{itemize}
+There are $\binom{n - u}{R_2}$ choices for $C \subseteq U$, and for each $C$ the maximum of $U \setminus C$ must be placed in $B'$ while the remaining $M - 2$ elements of $B'$ are chosen freely from the remaining $n - u - R_2 - 1$ elements in $\binom{n - u - R_2 - 1}{M - 2}$ ways. Subtracting the single forbidden choice where $C = \{n - R_2, \dots, n - 1\}$ (for which $n - u - R_2 - 1 = L_2 - u - 1$) establishes the exact formula.
+
+\end{proof}
+
+\begin{lemma}[Triple-event upper bound]\label{lemma:7-3}
+For $1 \le L_1$, $L_1 + 2 \le L_2$, and $L_2 + 2 \le L_3 \le n - 1$, write $M_1 = L_2 - L_1 \ge 2$, $M_2 = L_3 - L_2 \ge 2$, and $R_3 = n - L_3 \ge 1$. Then
+\begin{align*}
+\bigl|E_{L_1-1} \cap E_{L_2-1} \cap E_{L_3-1}\bigr|
+&\le (L_1 - 1)!\, (M_1 - 2)!\, (M_2 - 2)!\, (R_3 - 1)! \\
+&\quad \times \sum_{u_1 = 1}^{L_1} \sum_{v_2 = L_3 + 1}^{n} \binom{v_2 - u_1 - 1}{M_1 + M_2 - 2} \binom{M_1 + M_2 - 2}{M_1 - 1}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Fixing $u_1 = w(L_1) + 1 \in \{1, \dots, L_1\}$ and $v_2 = w(L_3 - 1) + 1 \in \{L_3 + 1, \dots, n\}$ (since $w(L_3 - 1)$ exceeds all $L_3 - 1$ entries before it as well as $w(L_3)$), the values $w(L_1 + 1), \dots, w(L_2 - 1)$ (of size $M_1 - 1$) and $w(L_2), \dots, w(L_3 - 2)$ (of size $M_2 - 1$) form disjoint subsets of $\{u_1, \dots, v_2 - 2\}$ (of size $v_2 - u_1 - 1$), while $w(L_2 - 1)$ and $w(L_2)$ are uniquely fixed as the maximum and minimum of their respective sets, $w(L_1 - 1)$ and $w(L_3)$ are uniquely fixed as the maximum of the remaining left block and minimum of the remaining right block, and the remaining four internal segments are determined by $(L_1 - 1)!\, (M_1 - 2)!\, (M_2 - 2)!\, (R_3 - 1)!$ permutations.
+\end{proof}
+
+\subsection{Weighted Pascal summation and completion of Theorem~1.7}
+
+The crucial analytic step turns the variable-denominator Chu--Vandermonde sums from Lemmas 7.2 and 7.3 into decoupled product terms matching $\frac{1}{2}(2 H_{n-1}/n)^2 = 2 H_{n-1}^2/n^2$ up to $O(1/n^2)$.
+
+\begin{lemma}[Weighted Pascal inequalities]\label{lemma:7-4}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For all integers $A \ge 0$, $M \ge 2$, and $K \ge M - 1$,
+\[
+\frac{1}{A + M} \binom{A + K + 1}{K + 1} \le \sum_{u = 1}^{A} \frac{\binom{A + K + 1 - u}{K}}{A + M - u} \le \frac{M}{(M - 1)(A + M)} \binom{A + K + 1}{K + 1}
+\]
+(with the lower bound holding for $A \ge 1$ by bounding $A + M - u \le A + M - 1 < A + M$ and applying the hockey-stick identity $\sum_{u=1}^A \binom{A+K+1-u}{K} = \binom{A+K+1}{K+1} - \binom{K}{K+1} = \binom{A+K+1}{K+1}$).
+\item For all integers $M_1, M_2 \ge 2$, $K \ge M_1 + M_2$, and $A \ge 0$,
+\[
+\sum_{u = 1}^{A} \frac{\binom{A + K + 1 - u}{K}}{(A + M_1 - u)(A + M_1 + M_2 - u)} \le \frac{3}{(A + M_1)(A + M_1 + M_2)} \binom{A + K + 1}{K + 1}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Both upper bounds follow by induction on $A$ using Pascal's identity $\binom{N+1}{r+1} = \binom{N}{r} + \binom{N}{r+1}$ and the absorption identity $(K + 1)\binom{A+K+1}{K+1} = (A + 1)\binom{A+K+1}{K}$. In part (1), separating $u = 1$ from $2 \le u \le A + 1$ and using $K + 1 \ge M$ gives $M \binom{A+K+1}{K+1} \le (A + 1)\binom{A+K+1}{K}$; clearing the positive denominators $(M - 1)(A + M)(A + 1 + M)$ reduces the step to $(A + 1)\binom{A+K+1}{K} \ge M \binom{A+K+1}{K+1}$ via $\binom{A+K+2}{K+1} = \binom{A+K+1}{K} + \binom{A+K+1}{K+1}$. In part (2), separating $u = 1$ similarly and clearing the positive quadratic denominators reduces the step to $2(A + 1)\binom{A+K+1}{K} \ge (2 M_1 + M_2)\binom{A+K+1}{K+1}$, which holds because $2(K + 1) \ge 2(M_1 + M_2 + 1) > 2 M_1 + M_2$.
+\end{proof}
+
+For the first moment, Lemma~7.1 and the defect estimate above give $\frac{S_1}{n!} = \frac{2 H_{n-1}}{n} - e_1(n)$ with $0 \le e_1(n) \le \frac{4}{n^2}$ for all $n \ge 2$. For the second moment, applying Lemma~7.4(1) to the exact identity of Lemma~7.2 (with $A = L_1$, $M = L_2 - L_1 \ge 2$, and $K = n - L_1 - 1 \ge M - 1$, after rewriting $\binom{n-u}{R_2}\binom{L_2-u-1}{M-2} = \frac{M-1}{L_2 - u}\binom{n-u}{n-L_1-1}\binom{n-L_1-1}{R_2}$) yields the pointwise two-sided decoupling
+
+\begin{align*}
+\frac{1}{L_1 (n - L_1) L_2 (n - L_2)} - \frac{1}{L_1 (M - 1) L_2 R_2 \binom{n}{L_2}}
+&\le \frac{|E_{L_1-1} \cap E_{L_2-1}|}{n!} \\
+&\le \frac{M}{M - 1} \cdot \frac{1}{L_1 (n - L_1) L_2 (n - L_2)}.
+\end{align*}
+On the lower side, summing the negative correction over $1 \le L_1 \le L_2 - 2$ first yields $\frac{2 H_{L_2 - 2}}{L_2 - 1} \le 2$ times $\frac{1}{L_2 (n - L_2)\binom{n}{L_2}}$, whose sum over $3 \le L_2 \le n - 1$ is at most $2 e_1(n) \le \frac{8}{n^2}$. On the upper side, since $\frac{M}{M - 1} - 1 = \frac{1}{L_2 - L_1 - 1}$, expanding $\frac{1}{L_1 (n - L_1)} = \frac{1}{n}\bigl(\frac{1}{L_1} + \frac{1}{n - L_1}\bigr)$ and $\frac{1}{L_2 (n - L_2)} = \frac{1}{n}\bigl(\frac{1}{L_2} + \frac{1}{n - L_2}\bigr)$ bounds the surplus sum
+
+\[
+\sum_{1 \le L_1,\, L_1 + 2 \le L_2 \le n-1} \frac{1}{(L_2 - L_1 - 1) L_1 (n - L_1) L_2 (n - L_2)} \le \frac{36}{n^2}
+\]
+by combining the endpoint sums (via $a + m \ge 2\sqrt{a m}$, giving $\sum_{a, m \ge 1} \frac{1}{m a (a + m)} \le \frac{1}{2}\bigl(\sum_{k \ge 1} k^{-3/2}\bigr)^2 \le \frac{9}{2}$ since $\sum_{k=1}^N k^{-3/2} \le 3$) with the cross sum $\frac{1}{n^2}\sum \frac{1}{(L_2 - L_1 - 1) L_1 (n - L_2)}$ (where $(L_2 - L_1 - 1) + L_1 + (n - L_2) = n - 1$ forces at least one of the three factors to exceed $(n - 1)/3$, controlled via the elementary bound $H_m^2 \le m + 1$). Writing $g(L) = \frac{1}{L(n - L)}$, the uncoupled sum $T = \sum_{1 \le L_1,\, L_1 + 2 \le L_2 \le n - 1} g(L_1) g(L_2)$ obeys $2 T = \bigl(\frac{2 H_{n-1}}{n}\bigr)^2 - \sum_{L=1}^{n-1} g(L)^2 - 2 \sum_{L=1}^{n-2} g(L) g(L + 1)$; since $\sum_{L=1}^{n-1} g(L)^2 \le \frac{8}{n^2}$ (via $(a + b)^2 \le 2(a^2 + b^2)$ and $\sum_{k=1}^N k^{-2} \le 2$) and $2 \sum_{L=1}^{n-2} g(L) g(L + 1) \le 2 \sum_{L=1}^{n-1} g(L)^2 \le \frac{16}{n^2}$, we obtain $\frac{2 H_{n-1}^2}{n^2} - \frac{12}{n^2} \le T \le \frac{2 H_{n-1}^2}{n^2}$. Finally, in Lemma~7.3, summing first over $v_2 \in \{L_3 + 1, \dots, n\}$ by Lemma~7.4(1) (with factor $\frac{M_2}{M_2 - 1} \le 2$) and then over $u_1 \in \{1, \dots, L_1\}$ by Lemma~7.4(2) (with $K = n - L_1 - 1 \ge M_1 + M_2$ and factor $3$) gives the pointwise bound $\frac{|E_{L_1-1} \cap E_{L_2-1} \cap E_{L_3-1}|}{n!} \le 6 g(L_1) g(L_2) g(L_3)$; symmetrizing over all $3! = 6$ permutations of $(L_1, L_2, L_3)$ embeds into $\{1, \dots, n - 1\}^3$ and bounds the entire third moment as
+
+\[
+\frac{S_3}{n!} \le \left(\sum_{L = 1}^{n - 1} g(L)\right)^3 = \left(\frac{2 H_{n-1}}{n}\right)^3 = \frac{8 H_{n-1}^3}{n^3} \le \frac{32}{n^2}
+\]
+using the uniform elementary inequality $H_m^3 \le 4(m + 1)$ for all $m \ge 0$. Combining these explicit bounds in the Bonferroni sandwich yields an upper error of at most $\frac{4 + 36}{n^2} = \frac{40}{n^2}$ and a lower error of at most $\frac{12 + 8 + 32}{n^2} = \frac{52}{n^2}$, establishing
+
+\[
+\left|\frac{a(n)}{n!} - \left(1 - \frac{2 H_{n-1}}{n} + \frac{2 H_{n-1}^2}{n^2}\right)\right| \le \frac{52}{n^2} \le \frac{64}{n^2} \qquad (\forall\, n \ge 2).
+\]
+For the exponential form, Taylor's inequality $0 \le \bigl(1 - x + \frac{1}{2} x^2\bigr) - e^{-x} \le \frac{1}{6} x^3$ for $x = 2 H_{n-1}/n \ge 0$ adds at most $\frac{4 H_{n-1}^3}{3 n^3} \le \frac{16}{3 n^2} < \frac{6}{n^2}$ (since $H_{n-1}^3 \le 4 n$), yielding $|a(n)/n! - \exp(-2 H_{n-1}/n)| \le \frac{52 + 6}{n^2} = \frac{58}{n^2} \le \frac{64}{n^2}$ for every $n \ge 2$. The five limits (1)--(5) in Theorem~1.7 follow immediately from the standard asymptotic $H_{n-1} - \log n = (H_{n-1} - \log(n - 1)) + \log(1 - 1/n) \to \gamma$ as $n \to \infty$ together with $(\log n)^2 / n \to 0$ and $1/\log n \to 0$.
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical comparison of $p_n = a(n)/n!$ against the four-term harmonic approximation $T_4(n) = 1 - 2 H_{n-1}/n + 2 H_{n-1}^2/n^2$ and the Poisson approximation $\exp(-2 H_{n-1}/n)$, illustrating the uniform $O(1/n^2)$ error of Theorem~1.7 (empirically bounded by $2.2/n^2$ and $0.72/n^2$, well within the certified all-$n \ge 2$ bound $64/n^2$, and confirming non-vanishing $1/n^2$ order from the endpoint defect $e_1(n) \sim 2/n^2$ and paired correlation surplus).}
+\label{tab:t3}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $p_n = a(n)/n!$ & $T_4(n)$ & $n^2 |p_n - T_4(n)|$ & $e^{-2 H_{n-1}/n}$ & $n^2 |p_n - e^{-2 H_{n-1}/n}|$ \\
+\midrule
+$10$ & $0.57314732$ & $0.59426758$ & $2.1120$ & $0.56790925$ & $0.5238$ \\
+$15$ & $0.65102421$ & $0.66043753$ & $2.1180$ & $0.64820930$ & $0.6334$ \\
+$20$ & $0.70303178$ & $0.70815832$ & $2.0506$ & $0.70133195$ & $0.6799$ \\
+$30$ & $0.76867506$ & $0.77076686$ & $1.8826$ & $0.76788887$ & $0.7076$ \\
+$50$ & $0.83624299$ & $0.83688241$ & $1.5985$ & $0.83596527$ & $0.6943$ \\
+$100$ & $0.90169630$ & $0.90181350$ & $1.1720$ & $0.90163315$ & $0.6315$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification Dictionary}
+
+Every definition and theorem in this paper has been machine-checked in Lean~4 from the standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) in the companion formalization \texttt{OeisA399986.lean} with zero unproved assumptions. Tables~\ref{tab:dict-defs} and~\ref{tab:dict-thms} record the correspondence between Sections~1--7 and all $35$ public declarations of \texttt{OeisA399986.lean} ($28$ definitions and $7$ theorems), with direct line anchors into the source file.
+
+\begin{table}[htbp]
+\centering
+\caption{Public definitions in \texttt{OeisA399986.lean}.}
+\label{tab:dict-defs}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.55\textwidth}@{}}
+\toprule
+Declaration & Line & Mathematical content \\
+\midrule
+\texttt{inv2Set} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L44}{\texttt{\#L44}} & Classical $2$-inversion set $\mathrm{Inv}_2(w)$ \\
+\texttt{inv3Set} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L49}{\texttt{\#L49}} & $3$-inversion set $\mathrm{Inv}_3(w)$ \\
+\texttt{a399986} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L54}{\texttt{\#L54}} & Count $a(n) = |\{\mathrm{Inv}_3(w) : w \in S_n\}|$ (A399986) \\
+\texttt{invKSet} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L59}{\texttt{\#L59}} & General $k$-inversion set $\mathrm{Inv}_k(w)$ \\
+\texttt{a399980} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L63}{\texttt{\#L63}} & Count $T(n, k) = |\{\mathrm{Inv}_k(w) : w \in S_n\}|$ (A399980) \\
+\texttt{meshBox} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L67}{\texttt{\#L67}} & Relative box index $\beta(a, b; c) \in \{0, 1, 2\}$ \\
+\texttt{AvoidsAscMesh2} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L71}{\texttt{\#L71}} & Avoidance predicate for ascending mesh patterns $(12, R)$ \\
+\texttt{IsMesh2Occ} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L77}{\texttt{\#L77}} & Occurrence predicate for length-$2$ mesh patterns $(\tau, R)$ \\
+\texttt{AvoidsMesh2} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L84}{\texttt{\#L84}} & Avoidance predicate for length-$2$ mesh patterns $(\tau, R)$ \\
+\texttt{meshPattern59} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L88}{\texttt{\#L88}} & Shaded region $R_{59}$ (Nr.~59 of \cite{HJSVU15}) \\
+\texttt{meshPattern60} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L92}{\texttt{\#L92}} & Shaded region $R_{60}$ (Nr.~60 of \cite{HJSVU15}) \\
+\texttt{meshAvoidCount} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L96}{\texttt{\#L96}} & Ascending avoidance count $|\mathrm{Av}_n(12, R)|$ \\
+\texttt{genMeshAvoidCount} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L100}{\texttt{\#L100}} & General avoidance count $|\mathrm{Av}_n(\tau, R)|$ \\
+\texttt{meshClass59} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L104}{\texttt{\#L104}} & $8$-element dihedral class $\mathcal{C}_{59}$ \\
+\texttt{meshClass60} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L115}{\texttt{\#L115}} & $4$-element dihedral class $\mathcal{C}_{60}$ \\
+\texttt{occSet60Dual} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L124}{\texttt{\#L124}} & Dual left-index occurrence set $\mathrm{Occ}_{60}^*(w)$ \\
+\texttt{occSet59Dual} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L131}{\texttt{\#L131}} & Dual left-index occurrence set $\mathrm{Occ}_{59}^*(w)$ \\
+\texttt{Inv3Step} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L138}{\texttt{\#L138}} & Elementary reduction step $u \to_3 v$ \\
+\texttt{meshDistPoly} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L142}{\texttt{\#L142}} & Occurrence polynomial $D_n^{(\tau, R)}(q)$ \\
+\texttt{bivarDistTable} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L147}{\texttt{\#L147}} & Structural table for $D_{m, s}(q)$ \\
+\texttt{bivarDistPoly} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L164}{\texttt{\#L164}} & Bivariate polynomial $D_{m, s}(q)$ \\
+\texttt{bivarAvoidTable} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L168}{\texttt{\#L168}} & Structural table for $A(m, s)$ \\
+\texttt{bivarAvoidCount} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L184}{\texttt{\#L184}} & Bivariate avoidance table $A(m, s)$ \\
+\texttt{fibSeq} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L188}{\texttt{\#L188}} & Fibonacci numbers $F_n$ \\
+\texttt{catalanNum} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L194}{\texttt{\#L194}} & Catalan numbers $C_m = \binom{2m}{m}/(m+1)$ \\
+\texttt{prefixDecGtLen} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L199}{\texttt{\#L199}} & Decreasing-prefix statistic $P_w(a)$ \\
+\texttt{suffixDecLtLen} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L205}{\texttt{\#L205}} & Decreasing-suffix statistic $S_w(b)$ \\
+\texttt{InvKSwapIrreducible} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L210}{\texttt{\#L210}} & $k$-swap-irreducibility predicate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Public theorems in \texttt{OeisA399986.lean}.}
+\label{tab:dict-thms}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\toprule
+Theorem & Line & Result \\
+\midrule
+\texttt{inv3\_fiber\_minimum\_and\_semilattice} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L737}{\texttt{\#L737}} & Theorem~1.1 (fiber minima and weak-Bruhat meets) \\
+\texttt{marked\_occurrence\_bijection\_and\_support} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L2622}{\texttt{\#L2622}} & Theorem~1.2 (marked bijection, $F_{n+1}$, $C_m$) \\
+\texttt{oeis\_a399986} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L2693}{\texttt{\#L2693}} & Theorem~1.3 ($a(n) = |\mathrm{Av}_n(\text{Nr.~}59)| = |\mathrm{Av}_n(\text{Nr.~}60)|$) \\
+\texttt{a399986\_bivariate\_recurrence} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L3919}{\texttt{\#L3919}} & Theorem~1.4 (bivariate recurrence and $a(0), \dots, a(13)$) \\
+\texttt{length2\_mesh\_wilf\_classification} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L4336}{\texttt{\#L4336}} & Theorem~1.5 (all $12$ Wilf-equivalent length-$2$ patterns) \\
+\texttt{higher\_k\_inversion\_threshold\_dichotomy} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L5769}{\texttt{\#L5769}} & Theorem~1.6 (general $k$ swap law and $2^{n-k}$ minima) \\
+\texttt{a399986\_asymptotic\_expansion} & \href{https://github.com/shubhamphal/oeis-a399986/blob/main/OeisA399986.lean#L9250}{\texttt{\#L9250}} & Theorem~1.7 (four-term asymptotic and scaling limits) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
+
+\bibitem{Bil26}
+S.~Billey, \emph{Sequence A399986: The number of distinct 3-inversion sets in the symmetric group on $n$ elements}, The On-Line Encyclopedia of Integer Sequences, 2026, \url{https://oeis.org/A399986}
+
+\bibitem{BCL26}
+S.~Billey, H.~Chau, and K.~Liu, \emph{Affine higher Bruhat orders}, preprint, 2026, \url{https://arxiv.org/abs/2610.31795}
+
+\bibitem{BC11}
+P.~Br\"and\'en and A.~Claesson, \emph{Mesh patterns and the expansion of permutation statistics as sums of permutation patterns}, Electron.\ J.\ Combin.\ \textbf{18} (2011), no.~2, Paper~P5, \url{https://doi.org/10.37236/2001}
+
+\bibitem{FW00}
+S.~Felsner and H.~Weil, \emph{A theorem on higher Bruhat orders}, Discrete Comput.\ Geom.\ \textbf{23} (2000), no.~1, 121--127, \url{https://doi.org/10.1007/PL00009485}
+
+\bibitem{HZ21}
+B.~Han and J.~Zeng, \emph{Equidistributions of mesh patterns of length two and Kitaev and Zhang's conjectures}, Adv.\ Appl.\ Math.\ \textbf{127} (2021), 102149, \url{https://doi.org/10.1016/j.aam.2020.102149}
+
+\bibitem{HJSVU15}
+\'I.~Hilmarsson, I.~J\'onsd\'ottir, S.~Sigur{\dh}ard\'ottir, L.~Vi{\dh}arsd\'ottir, and H.~Ulfarsson, \emph{Wilf-classification of mesh patterns of short length}, Electron.\ J.\ Combin.\ \textbf{22} (2015), no.~4, Paper~P4.13, \url{https://doi.org/10.37236/4678}
+
+\bibitem{KZ19}
+S.~Kitaev and P.~B.~Zhang, \emph{Distributions of mesh patterns of short lengths}, Adv.\ Appl.\ Math.\ \textbf{110} (2019), 1--32, \url{https://doi.org/10.1016/j.aam.2019.05.005}
+
+\bibitem{MS89}
+Yu.~I.~Manin and V.~V.~Schechtman, \emph{Arrangements of hyperplanes, higher braid groups and higher Bruhat orders}, Adv.\ Stud.\ Pure Math.\ \textbf{17} (1989), 289--308, \url{https://doi.org/10.2969/aspm/01710289}
+
+\bibitem{SKZ26}
+X.~Su, S.~Kitaev, and J.~Zhang, \emph{Equidistribution of mesh patterns of short length}, preprint, 2026, \url{https://arxiv.org/abs/2605.19429}
+
+\bibitem{Zie93}
+G.~M.~Ziegler, \emph{Higher Bruhat orders and cyclic hyperplane arrangements}, Topology \textbf{32} (1993), no.~2, 259--279, \url{https://doi.org/10.1016/0040-9383(93)90019-R}
+
+\end{thebibliography}
+
+\end{document}

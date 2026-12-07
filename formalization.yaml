@@ -1,0 +1,244 @@
+version: "v0.4"
+
+project:
+  name: oeis-a399986
+  description: >-
+    Lean 4 formalization proving that for every natural number n, the number
+    a(n) of distinct 3-inversion sets in the symmetric group on n elements
+    (OEIS A399986, posed by Sara Billey; Section 5, Problem (a) of Sara Billey,
+    Herman Chau, and Kevin Liu, arXiv:2610.31795) equals the number of
+    permutations avoiding either of the length-2 mesh pattern classes Nr. 59
+    and Nr. 60 from the classification of Hilmarsson, Jonsdottir,
+    Sigurdardottir, Vidarsdottir, and Ulfarsson (2015). Establishes that every
+    3-inversion fiber is an order-convex meet-subsemilattice of the right weak
+    Bruhat order with a unique minimum avoiding the inverse-complement dual
+    P_60^* of Nr. 60, constructs an iterated suffix value-order-reversal
+    bijection preserving exact marked left-index occurrence sets between
+    P_60^* and the dual P_59^* of Nr. 59 (with Fibonacci support count F_{n+1}
+    and Catalan top-degree coefficient C_m of D_{2m}(q)), derives a
+    polynomial-time bivariate recurrence for the occurrence-distribution
+    polynomials D_n(q) and a(n) certifying a(0) through a(13) = 3885288592,
+    classifies all 12 Wilf-equivalent patterns among the 1024 length-2 mesh
+    patterns, proves a sharp k >= 4 multi-minimum threshold dichotomy giving
+    singleton k-inversion fibers with 2^(n - k) distinct weak-Bruhat minima
+    for all n >= k + 1, and proves a uniform 64 / n^2 four-term harmonic and
+    Poisson-exponential asymptotic expansion for a(n) / n! with exact
+    Euler-Mascheroni scaling limits.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.CO
+  msc2020:
+    - "05A05"
+    - "05A15"
+    - "05A16"
+    - "05A19"
+    - "20F55"
+
+sources:
+  - type: original-proof
+    title: "Distinct 3-Inversion Sets in Symmetric Groups and Mesh Patterns of Length Two"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/oeis_a399986.pdf"
+    relationship: other
+    note: >-
+      Companion exposition bundled at paper/oeis_a399986.tex and
+      paper/oeis_a399986.pdf with line-anchored correspondence to
+      OeisA399986.lean.
+    license: Apache-2.0
+    author_endorsement: participated
+  - type: other
+    title: "Sequence A399986: The number of distinct 3-inversion sets in the symmetric group on n elements"
+    authors:
+      - Sara Billey
+    id: "https://oeis.org/A399986"
+    location: "https://oeis.org/A399986"
+    relationship: background
+    note: >-
+      The On-Line Encyclopedia of Integer Sequences, entry A399986 (September
+      17, 2026), defining a(n), listing a(0) through a(12) = 291497964, and
+      recording the conjectured agreement with mesh pattern classes Nr. 59 and
+      Nr. 60 of Hilmarsson, Jonsdottir, Sigurdardottir, Vidarsdottir, and
+      Ulfarsson (2015).
+    author_endorsement: not-contacted
+  - type: preprint
+    title: "Affine Higher Bruhat Orders"
+    authors:
+      - Sara Billey
+      - Herman Chau
+      - Kevin Liu
+    id: "arXiv:2610.31795"
+    location: "https://arxiv.org/abs/2610.31795"
+    relationship: background
+    note: >-
+      Preprint (October 22, 2026) formulating Section 5, Problem (a) on
+      enumerating distinct 3-inversion sets (realizable single-step elements
+      of B(n, 3)) and proving equality with the avoidance counts of length-2
+      mesh patterns Nr. 59 and Nr. 60.
+    author_endorsement: not-contacted
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind automated proving harness
+      tool_setup: >-
+        Gemini system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), line-by-line manuscript verification, and independent
+    comparator verification of all 7 exported theorems against Challenge.lean.
+
+alignment:
+  namespace: OeisA399986
+  entrypoints:
+    - OeisA399986.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: OeisA399986.inv2Set
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Classical 2-inversion set Inv_2(w) of a permutation w in Equiv.Perm (Fin n)."
+    - lean: OeisA399986.inv3Set
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "3-inversion set Inv_3(w) of strictly increasing value triples appearing in decreasing position order."
+    - lean: OeisA399986.a399986
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Cardinality a(n) of the range of inv3Set on Equiv.Perm (Fin n) (OEIS A399986)."
+    - lean: OeisA399986.invKSet
+      source: "paper/oeis_a399986.pdf (Section 1.1; Section 1.5; Table 4)"
+      note: "General k-inversion set Inv_k(w) of strictly increasing maps Fin k -> Fin n reversed by w.symm."
+    - lean: OeisA399986.a399980
+      source: "paper/oeis_a399986.pdf (Section 1.1; Section 1.5; Table 4)"
+      note: "Cardinality T(n, k) of the range of invKSet n k on Equiv.Perm (Fin n) (OEIS A399980)."
+    - lean: OeisA399986.meshBox
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Relative grid index in {0, 1, 2} of c with respect to a < b."
+    - lean: OeisA399986.AvoidsAscMesh2
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Avoidance predicate for ascending length-2 mesh patterns (12, R)."
+    - lean: OeisA399986.IsMesh2Occ
+      source: "paper/oeis_a399986.pdf (Section 1.1; Section 1.4; Table 4)"
+      note: "Occurrence predicate for a general length-2 mesh pattern (asc, R)."
+    - lean: OeisA399986.AvoidsMesh2
+      source: "paper/oeis_a399986.pdf (Section 1.1; Section 1.4; Table 4)"
+      note: "Avoidance predicate for a general length-2 mesh pattern (asc, R)."
+    - lean: OeisA399986.meshPattern59
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Five-cell shaded region R_59 = {(0, 1), (1, 0), (1, 1), (1, 2), (2, 2)} (Nr. 59)."
+    - lean: OeisA399986.meshPattern60
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Five-cell shaded region R_60 = {(0, 0), (1, 0), (1, 1), (1, 2), (2, 2)} (Nr. 60)."
+    - lean: OeisA399986.meshAvoidCount
+      source: "paper/oeis_a399986.pdf (Section 1.1; Table 4)"
+      note: "Number of permutations in Equiv.Perm (Fin n) avoiding an ascending mesh pattern (12, R)."
+    - lean: OeisA399986.genMeshAvoidCount
+      source: "paper/oeis_a399986.pdf (Section 1.4; Table 4)"
+      note: "Number of permutations in Equiv.Perm (Fin n) avoiding a general length-2 mesh pattern (asc, R)."
+    - lean: OeisA399986.meshClass59
+      source: "paper/oeis_a399986.pdf (Section 1.4; Section 5; Table 4)"
+      note: "Eight-element dihedral symmetry orbit C_59 of (12, R_59)."
+    - lean: OeisA399986.meshClass60
+      source: "paper/oeis_a399986.pdf (Section 1.4; Section 5; Table 4)"
+      note: "Four-element dihedral symmetry orbit C_60 of (12, R_60)."
+    - lean: OeisA399986.occSet60Dual
+      source: "paper/oeis_a399986.pdf (Section 1.2; Table 4)"
+      note: "Left-index occurrence set Occ_60^*(w) for the inverse-complement dual P_60^* of Nr. 60."
+    - lean: OeisA399986.occSet59Dual
+      source: "paper/oeis_a399986.pdf (Section 1.2; Table 4)"
+      note: "Left-index occurrence set Occ_59^*(w) for the inverse-complement dual P_59^* of Nr. 59."
+    - lean: OeisA399986.Inv3Step
+      source: "paper/oeis_a399986.pdf (Section 1.2; Section 2; Table 4)"
+      note: "Elementary adjacent-descent swap relation preserving inv3Set and shrinking inv2Set."
+    - lean: OeisA399986.meshDistPoly
+      source: "paper/oeis_a399986.pdf (Section 1.2; Section 3; Table 4)"
+      note: "Occurrence-distribution polynomial D_n^{(asc, R)}(q) in Polynomial Nat."
+    - lean: OeisA399986.bivarDistTable
+      source: "paper/oeis_a399986.pdf (Section 1.3; Section 4; Table 4)"
+      note: "Structural recursion table for the bivariate occurrence-distribution polynomials D_{m, s}(q)."
+    - lean: OeisA399986.bivarDistPoly
+      source: "paper/oeis_a399986.pdf (Section 1.3; Section 4; Table 4)"
+      note: "Bivariate truncated occurrence-distribution polynomial D_{m, s}(q) in Polynomial Nat."
+    - lean: OeisA399986.bivarAvoidTable
+      source: "paper/oeis_a399986.pdf (Section 1.3; Section 4; Table 4)"
+      note: "Structural recursion table for the bivariate avoidance integers A(m, s)."
+    - lean: OeisA399986.bivarAvoidCount
+      source: "paper/oeis_a399986.pdf (Section 1.3; Section 4; Table 4)"
+      note: "Bivariate truncated avoidance integer A(m, s) = [q^0] D_{m, s}(q)."
+    - lean: OeisA399986.fibSeq
+      source: "paper/oeis_a399986.pdf (Section 1.2; Section 3; Table 4)"
+      note: "Standard Fibonacci sequence F_0 = 0, F_1 = 1, F_{n+2} = F_n + F_{n+1}."
+    - lean: OeisA399986.catalanNum
+      source: "paper/oeis_a399986.pdf (Section 1.2; Section 3; Table 4)"
+      note: "Catalan number C_m = Nat.choose (2 * m) m / (m + 1)."
+    - lean: OeisA399986.prefixDecGtLen
+      source: "paper/oeis_a399986.pdf (Section 1.5; Section 6; Table 4)"
+      note: "Maximum length P_w(a) of a decreasing prefix subsequence left of a with values above w(a)."
+    - lean: OeisA399986.suffixDecLtLen
+      source: "paper/oeis_a399986.pdf (Section 1.5; Section 6; Table 4)"
+      note: "Maximum length S_w(b) of a decreasing suffix subsequence right of b with values below w(b)."
+    - lean: OeisA399986.InvKSwapIrreducible
+      source: "paper/oeis_a399986.pdf (Section 1.5; Section 6; Table 4)"
+      note: "Predicate that no adjacent descent i satisfies P_w(i) + S_w(i + 1) + 3 <= k."
+  statements:
+    - lean: OeisA399986.inv3_fiber_minimum_and_semilattice
+      source: "paper/oeis_a399986.pdf (Theorem 1.1; Section 2; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Local adjacent-swap law, global weak-Bruhat dominance and directed reduction, unique P_60^*-avoiding canonical representative per fiber, rewrite connectivity, pairwise weak-Bruhat meet closure, order convexity, and failure of join closure on the empty fiber for n >= 3."
+    - lean: OeisA399986.marked_occurrence_bijection_and_support
+      source: "paper/oeis_a399986.pdf (Theorem 1.2; Section 3; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Exact marked-occurrence bijection between Occ_60^* and Occ_59^*, equality of occurrence-distribution polynomials for Nr. 59 and Nr. 60, Fibonacci support count F_{n+1}, degree floor(n/2), and Catalan leading coefficient C_m of D_{2m}(q)."
+    - lean: OeisA399986.oeis_a399986
+      source: "paper/oeis_a399986.pdf (Theorem 1.3; Section 3; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Main identity a399986 n = meshAvoidCount n meshPattern59 and a399986 n = meshAvoidCount n meshPattern60 for every natural number n, resolving the OEIS A399986 conjecture and Section 5, Problem (a) of arXiv:2610.31795."
+    - lean: OeisA399986.a399986_bivariate_recurrence
+      source: "paper/oeis_a399986.pdf (Theorem 1.4; Section 4; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Exact polynomial-time bivariate recurrence for D_{m, s}(q) and A(m, s), identities D_n(q) = D_{n, n}(q) and a(n) = A(n, n), and certified values a(0) through a(13) = 3885288592."
+    - lean: OeisA399986.length2_mesh_wilf_classification
+      source: "paper/oeis_a399986.pdf (Theorem 1.5; Section 5; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Disjointness and cardinalities 8 and 4 of meshClass59 and meshClass60, and complete classification over all 1024 length-2 mesh patterns of the 12 patterns Wilf-equivalent to a(n), characterized by their counts (2, 9, 52) at n = 3, 4, 5."
+    - lean: OeisA399986.higher_k_inversion_threshold_dichotomy
+      source: "paper/oeis_a399986.pdf (Theorem 1.6; Section 6; Table 5)"
+      kind: theorem
+      status: proved
+      note: "General k-inversion adjacent-swap law P_w(i) + S_w(i + 1) + 3 <= k, boundary formulas for k = 1, 2, 3, n and n < k, and existence of singleton k-inversion fibers with 2^(n - k) distinct weak-Bruhat minima for all k >= 4 and n >= k + 1."
+    - lean: OeisA399986.a399986_asymptotic_expansion
+      source: "paper/oeis_a399986.pdf (Theorem 1.7; Section 7; Table 5)"
+      kind: theorem
+      status: proved
+      note: "Uniform all-n >= 2 harmonic and Poisson-exponential approximations to a(n) / n! with explicit 64 / n^2 error bound and all five scaling limits involving log n and the Euler-Mascheroni constant."
